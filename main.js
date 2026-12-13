@@ -16051,6 +16051,22 @@ function resolveTheme(settings, config) {
   };
 }
 
+// src/map-tiles.ts
+var DEFAULT_MAP_TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+var DEFAULT_MAP_TILE_ATTRIBUTION = "\xA9 OpenStreetMap contributors";
+var RETIRED_DEFAULT_TILE_URLS = /* @__PURE__ */ new Set([
+  "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+]);
+var RETIRED_DEFAULT_ATTRIBUTIONS = /* @__PURE__ */ new Set(["\xA9 OpenStreetMap contributors \xA9 CARTO"]);
+function migrateRetiredMapTileDefaults(settings) {
+  if (!RETIRED_DEFAULT_TILE_URLS.has(settings.mapTileUrl.trim())) return false;
+  settings.mapTileUrl = DEFAULT_MAP_TILE_URL;
+  if (RETIRED_DEFAULT_ATTRIBUTIONS.has(settings.mapTileAttribution.trim())) {
+    settings.mapTileAttribution = DEFAULT_MAP_TILE_ATTRIBUTION;
+  }
+  return true;
+}
+
 // src/renderer.ts
 var import_obsidian2 = require("obsidian");
 
@@ -27348,8 +27364,8 @@ var DEFAULT_SETTINGS = {
   unitSystem: "auto",
   dataPointClickAction: "pin",
   mapTilesEnabled: true,
-  mapTileUrl: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-  mapTileAttribution: "\xA9 OpenStreetMap contributors \xA9 CARTO"
+  mapTileUrl: DEFAULT_MAP_TILE_URL,
+  mapTileAttribution: DEFAULT_MAP_TILE_ATTRIBUTION
 };
 var DATA_POINT_CLICK_ACTIONS = ["pin", "source", "daily"];
 var DATA_FOLDER_GRANULARITIES = [
@@ -27495,6 +27511,7 @@ var HealthMdPlugin = class extends import_obsidian5.Plugin {
     this.settings.dataFolderCustomPathTemplate = normalizeDataFolderPathTemplate(
       (_a = this.settings.dataFolderCustomPathTemplate) != null ? _a : DEFAULT_CUSTOM_DATA_FOLDER_PATH_TEMPLATE
     );
+    migrateRetiredMapTileDefaults(this.settings);
   }
   async saveSettings() {
     await this.saveData(this.settings);
@@ -27874,7 +27891,7 @@ var HealthMdSettingTab = class extends import_obsidian5.PluginSettingTab {
           },
           {
             name: "Map tile URL",
-            desc: "Leaflet tile URL template. Replace with a different provider's URL if you have your own API key.",
+            desc: "Leaflet tile URL template. Defaults to OpenStreetMap's standard tiles, which need no API key. Replace it to use another provider; update the attribution to match.",
             render: (setting) => {
               setting.addText(
                 (text3) => text3.setPlaceholder(DEFAULT_SETTINGS.mapTileUrl).setValue(this.plugin.settings.mapTileUrl).onChange(async (value) => {
