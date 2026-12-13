@@ -25,6 +25,11 @@ import {
 	normalizeDataFolderPathTemplate,
 } from "./data-folder-layout";
 import { COLOR_SCHEMES } from "./canvas-utils";
+import {
+	DEFAULT_MAP_TILE_ATTRIBUTION,
+	DEFAULT_MAP_TILE_URL,
+	migrateRetiredMapTileDefaults,
+} from "./map-tiles";
 import { renderCodeBlock } from "./renderer";
 import { openInsertVisualizationWizard } from "./insert-wizard";
 import { buildDashboardMarkdown, DASHBOARD_NOTE_PATH } from "./dashboard-note";
@@ -54,8 +59,8 @@ const DEFAULT_SETTINGS: HealthMdSettings = {
 	unitSystem: "auto",
 	dataPointClickAction: "pin",
 	mapTilesEnabled: true,
-	mapTileUrl: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-	mapTileAttribution: "© OpenStreetMap contributors © CARTO",
+	mapTileUrl: DEFAULT_MAP_TILE_URL,
+	mapTileAttribution: DEFAULT_MAP_TILE_ATTRIBUTION,
 };
 
 const DATA_POINT_CLICK_ACTIONS: DataPointClickAction[] = ["pin", "source", "daily"];
@@ -233,6 +238,7 @@ export default class HealthMdPlugin extends Plugin {
 			this.settings.dataFolderCustomPathTemplate ??
 				DEFAULT_CUSTOM_DATA_FOLDER_PATH_TEMPLATE
 		);
+		migrateRetiredMapTileDefaults(this.settings);
 	}
 
 	async saveSettings(): Promise<void> {
@@ -706,7 +712,7 @@ class HealthMdSettingTab extends PluginSettingTab {
 					},
 					{
 						name: "Map tile URL",
-						desc: "Leaflet tile URL template. Replace with a different provider's URL if you have your own API key.",
+						desc: "Leaflet tile URL template. Defaults to OpenStreetMap's standard tiles, which need no API key. Replace it to use another provider; update the attribution to match.",
 						render: (setting) => {
 							setting.addText((text) =>
 								text
