@@ -27393,6 +27393,8 @@ var HealthMdPlugin = class extends import_obsidian5.Plugin {
     super(...arguments);
     this.settings = DEFAULT_SETTINGS;
     this.drawCallbacks = /* @__PURE__ */ new Set();
+    // Timer ids are per window: keep the window the timer was set on so it is
+    // cleared there even if another (popout) window is active by then.
     this.dataRefreshTimer = null;
   }
   registerDraw(fn) {
@@ -27425,8 +27427,7 @@ var HealthMdPlugin = class extends import_obsidian5.Plugin {
     }));
     this.registerEvent(this.app.metadataCache.on("changed", (file) => this.scheduleDataRefresh(file.path)));
     this.register(() => {
-      if (this.dataRefreshTimer !== null) window.clearTimeout(this.dataRefreshTimer);
-      this.dataRefreshTimer = null;
+      this.cancelDataRefresh();
     });
     this.addCommand({
       id: "insert-health-chart",
@@ -27520,12 +27521,19 @@ var HealthMdPlugin = class extends import_obsidian5.Plugin {
     const folder = this.settings.dataFolder.replace(/\/+$/g, "");
     if (path !== folder && !path.startsWith(folder + "/")) return;
     this.dataLoader.invalidate();
-    if (this.dataRefreshTimer !== null) window.clearTimeout(this.dataRefreshTimer);
-    this.dataRefreshTimer = window.setTimeout(() => {
+    this.cancelDataRefresh();
+    const win = activeWindow;
+    const id = win.setTimeout(() => {
       this.dataRefreshTimer = null;
       this.dataLoader.invalidate();
       this.refreshViews();
     }, 200);
+    this.dataRefreshTimer = { win, id };
+  }
+  cancelDataRefresh() {
+    if (this.dataRefreshTimer === null) return;
+    this.dataRefreshTimer.win.clearTimeout(this.dataRefreshTimer.id);
+    this.dataRefreshTimer = null;
   }
   refreshViews() {
     this.app.workspace.getLeavesOfType("markdown").forEach((leaf) => {
