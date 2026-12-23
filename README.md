@@ -636,6 +636,10 @@ Source layout:
 - `src/canvas-utils.ts` — shared canvas helpers and color palettes
 - `src/types.ts` — `HealthDay`, `VizConfig`, `HitRegion`, render-fn signatures
 
+## Support Health.md Visualizations
+
+Health.md Visualizations is open source. If it's useful to you, you can support its development through [GitHub Sponsors](https://github.com/sponsors/CodyBontecou) or [Ko-fi](https://ko-fi.com/codybontecou).
+
 ## License
 
 MIT — see `package.json`.
