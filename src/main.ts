@@ -106,7 +106,9 @@ export default class HealthMdPlugin extends Plugin {
 	settings: HealthMdSettings = DEFAULT_SETTINGS;
 	dataLoader!: DataLoader;
 	private drawCallbacks = new Set<() => void>();
-	private dataRefreshTimer: number | null = null;
+	// Timer ids are per window: keep the window the timer was set on so it is
+	// cleared there even if another (popout) window is active by then.
+	private dataRefreshTimer: { win: Window; id: number } | null = null;
 
 	registerDraw(fn: () => void): () => void {
 		this.drawCallbacks.add(fn);
@@ -146,8 +148,7 @@ export default class HealthMdPlugin extends Plugin {
 		// Markdown frontmatter can be indexed after the vault modify event.
 		this.registerEvent(this.app.metadataCache.on("changed", (file) => this.scheduleDataRefresh(file.path)));
 		this.register(() => {
-			if (this.dataRefreshTimer !== null) window.clearTimeout(this.dataRefreshTimer);
-			this.dataRefreshTimer = null;
+			this.cancelDataRefresh();
 		});
 
 		this.addCommand({
@@ -249,12 +250,20 @@ export default class HealthMdPlugin extends Plugin {
 		const folder = this.settings.dataFolder.replace(/\/+$/g, "");
 		if (path !== folder && !path.startsWith(folder + "/")) return;
 		this.dataLoader.invalidate();
-		if (this.dataRefreshTimer !== null) window.clearTimeout(this.dataRefreshTimer);
-		this.dataRefreshTimer = window.setTimeout(() => {
+		this.cancelDataRefresh();
+		const win = activeWindow;
+		const id = win.setTimeout(() => {
 			this.dataRefreshTimer = null;
 			this.dataLoader.invalidate();
 			this.refreshViews();
 		}, 200);
+		this.dataRefreshTimer = { win, id };
+	}
+
+	private cancelDataRefresh(): void {
+		if (this.dataRefreshTimer === null) return;
+		this.dataRefreshTimer.win.clearTimeout(this.dataRefreshTimer.id);
+		this.dataRefreshTimer = null;
 	}
 
 	refreshViews(): void {

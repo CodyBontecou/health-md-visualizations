@@ -104,6 +104,8 @@ async function fixture({ empty = false, markdown = false } = {}) {
 		},
 		clearTimeout: (id) => timers.delete(id),
 	};
+	// Obsidian's activeWindow is the window of the focused pane; the main window here.
+	globalThis.activeWindow = globalThis.window;
 	const on = (map, event, fn) => {
 		const callbacks = map.get(event) ?? new Set();
 		callbacks.add(fn);
