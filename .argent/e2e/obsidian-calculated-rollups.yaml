@@ -1,0 +1,43 @@
+# Monthly roll-ups must appear in a vault that has daily files and no Rollups folder.
+# Prerequisites and side effects: as in obsidian-rollup-morning-ends.yaml, with the vault from
+#   npm run build && node scripts/prepare-qa-vault.mjs <dir> --daily-only
+version: 3
+requires:
+  platform: chromium
+steps:
+  - tap:
+      text:
+        equals: Trust author and enable plugins
+  - await:
+      visible:
+        text:
+          equals: Health.md dashboard
+  - tap:
+      text:
+        equals: QA Monthly
+  - await:
+      visible:
+        text:
+          equals: monthly · calculated from daily files
+  - assert:
+      visible:
+        text:
+          equals: "18805"
+        after:
+          text:
+            equals: 2026-10
+  - assert:
+      visible:
+        text:
+          equals: 3 / 31
+        after:
+          text:
+            equals: Period days
+  - tap:
+      text:
+        equals: QA Range
+  - await:
+      visible:
+        text: No range summaries found.
+executionPrerequisite: Obsidian runs on a fresh vault from
+  scripts/prepare-qa-vault.mjs --daily-only with its trust prompt showing.

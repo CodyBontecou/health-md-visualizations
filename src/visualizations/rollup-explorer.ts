@@ -117,20 +117,21 @@ function addDefinition(list: HTMLElement, term: string, detail: string): void {
 function renderStatistics(
 	host: HTMLElement,
 	metric: HealthRollupMetric,
-	selectedStatistic: string | undefined
+	selectedStatistic: string | undefined,
+	calculated: boolean
 ): void {
 	const entries = Object.entries(metric.statistics ?? {});
 	const section = appendElement(host, "div", undefined, "health-md-rollup-statistics");
-	appendElement(section, "h5", "Exported statistics", "health-md-rollup-statistics-title");
+	appendElement(section, "h5", calculated ? "Statistics" : "Exported statistics", "health-md-rollup-statistics-title");
 	if (!entries.length) {
-		appendElement(section, "p", "No statistics were exported for this metric.", "health-md-rollup-empty");
+		appendElement(section, "p", "No statistics are available for this metric.", "health-md-rollup-empty");
 		return;
 	}
 
 	const table = appendElement(section, "table", undefined, "health-md-rollup-statistics-table");
 	const head = appendElement(table, "thead");
 	const headerRow = appendElement(head, "tr");
-	for (const heading of ["Statistic", "Exported value"]) {
+	for (const heading of ["Statistic", calculated ? "Value" : "Exported value"]) {
 		const th = appendElement(headerRow, "th", heading);
 		th.scope = "col";
 	}
@@ -161,9 +162,9 @@ function renderMetric(
 	appendElement(primary, "span", metricUnit(metric, rollup), "health-md-rollup-unit");
 
 	const details = appendElement(article, "dl", undefined, "health-md-rollup-metric-details");
-	addDefinition(details, "Exporter rule", metric.rule ?? "—");
+	addDefinition(details, rollup.calculated ? "Rule" : "Exporter rule", metric.rule ?? "—");
 	addDefinition(details, "Days counted", metric.daysCounted === undefined ? "—" : String(metric.daysCounted));
-	if (metric.notes) addDefinition(details, "Exporter notes", metric.notes);
+	if (metric.notes) addDefinition(details, rollup.calculated ? "Notes" : "Exporter notes", metric.notes);
 
 	if (selectedStatistic) {
 		const match = Object.entries(metric.statistics ?? {}).find(
@@ -175,7 +176,7 @@ function renderMetric(
 		}
 	}
 
-	renderStatistics(article, metric, selectedStatistic);
+	renderStatistics(article, metric, selectedStatistic, rollup.calculated === true);
 }
 
 function renderRollupCard(
@@ -189,7 +190,7 @@ function renderRollupCard(
 	const card = appendElement(host, "section", undefined, `health-md-rollup-card${index === 0 ? " is-first" : ""}`);
 
 	appendElement(card, "h3", rollup.periodId, "health-md-rollup-period-title");
-	appendElement(card, "div", rollup.rollupPeriod, "health-md-rollup-period-kind");
+	appendElement(card, "div", `${rollup.rollupPeriod} · ${rollup.calculated ? "calculated from daily files" : "exported by Health.md"}`, "health-md-rollup-period-kind");
 
 	const start = rollup.startDate ?? rollup.start_date ?? "—";
 	const end = rollup.endDate ?? rollup.end_date ?? "—";
@@ -210,6 +211,8 @@ function renderRollupCard(
 			? "—"
 			: `${counted === undefined ? "—" : counted} / ${expected === undefined ? "—" : expected}`
 	);
+
+	if (rollup.note) addDefinition(metadata, "Note", rollup.note);
 
 	if (!metrics.length) {
 		appendElement(card, "p", "No metrics were exported for this period.", "health-md-rollup-empty");
@@ -248,8 +251,10 @@ export const renderRollupExplorer: HtmlRenderFn = (
 			el,
 			"p",
 			metricFilter
-				? "No exported roll-ups match this period and canonical metric."
-				: "No exported roll-up summaries match this period.",
+				? "No roll-ups match this period and canonical metric."
+				: period === "range"
+					? "No range summaries found. Turn on Range summary in the Health.md app and export the dates you want."
+					: "No roll-ups match this period.",
 			"health-md-rollup-empty"
 		);
 		return;

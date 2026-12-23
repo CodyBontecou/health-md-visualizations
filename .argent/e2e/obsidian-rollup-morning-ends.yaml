@@ -48,7 +48,7 @@ steps:
   - await:
       visible:
         text:
-          equals: monthly · 3 shown · steps
+          equals: monthly · 4 shown · steps
   - tap:
       text:
         equals: QA Daily
