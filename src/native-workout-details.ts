@@ -47,7 +47,7 @@ export function nativeWorkoutDetails(value: unknown, profile: string | undefined
 export function workoutsFromJSON(root: Record<string, unknown>, profile: string | undefined): NativeWorkoutDetail[] | null {
     if (root.workouts === undefined) return [];
     if (!Array.isArray(root.workouts)) return null;
-    return nativeWorkoutDetails(root.workouts.map(sample => ({metric: "workout", sample})), profile);
+    return nativeWorkoutDetails(root.workouts.map((sample: unknown) => ({metric: "workout", sample})), profile);
 }
 export function attachNativeWorkoutDetails(day: HealthDay, records: NativeWorkoutDetail[]): void {
     if (!records.length) return;

@@ -345,7 +345,7 @@ export function parseFrontmatter(content: string): ParsedFrontmatter {
 		const literal = entry[0];
 		let key = literal;
 		try {
-			if (literal.startsWith('"')) key = JSON.parse(literal);
+			if (literal.startsWith('"')) key = JSON.parse(literal) as string;
 			else if (literal.startsWith("'") && literal.endsWith("'")) key = literal.slice(1,-1).replace(/''/g, "'");
 		} catch { continue; }
 		if (!captureKeys.has(key)) continue;
@@ -1425,7 +1425,7 @@ export function parseMarkdown(
 	// capture; generic fallback could adopt retained facts under the wrong rule.
 	if (raw.healthmd_injection_kind === null && raw.healthmd_daily_injection_v1 === null) return null;
 	if (raw.healthmd_injection_kind !== undefined && raw.healthmd_injection_kind !== null) {
-		if (!["daily_capture_v1","daily_capture_v2"].includes(String(raw.healthmd_injection_kind))) return null;
+		if (raw.healthmd_injection_kind !== "daily_capture_v1" && raw.healthmd_injection_kind !== "daily_capture_v2") return null;
 		const night = raw.healthmd_injection_kind === "daily_capture_v2";
 		const inactive = raw[night ? "healthmd_daily_injection_v1" : "healthmd_daily_injection_v2"];
 		if (inactive !== undefined && inactive !== null) return null;

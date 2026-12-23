@@ -49,7 +49,7 @@ export function mindfulnessDetailsFromJSON(root: Record<string, unknown>, profil
  const samples = root.mindfulness[field];
  if (samples === undefined) return [];
  if (!Array.isArray(samples)) return null;
- return nativeMindfulnessDetails(samples.map(sample => ({metric: profile === 'apple-v11' ? 'state_of_mind' : 'mindfulness_session', sample})), profile);
+ return nativeMindfulnessDetails(samples.map((sample: unknown) => ({metric: profile === 'apple-v11' ? 'state_of_mind' : 'mindfulness_session', sample})), profile);
 }
 /** Two complete representations inside one note may repeat facts but cannot override them. */
 export function nativeMindfulnessDetailsAgree(a: NativeMindfulnessDetail[], b: NativeMindfulnessDetail[]): boolean {

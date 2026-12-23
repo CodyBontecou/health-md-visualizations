@@ -57,7 +57,7 @@ export function activityDetailsFromJSON(root: Record<string, unknown>, profile: 
   const samples = root.activity[field];
   if (samples === undefined) continue;
   if (!Array.isArray(samples)) return null;
-  records.push(...samples.map(sample => ({metric, unit, sample})));
+  records.push(...samples.map((sample: unknown) => ({metric, unit, sample})));
  }
  return nativeActivityDetails(records, profile);
 }

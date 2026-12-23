@@ -233,7 +233,7 @@ export function sleepSummaryFacts(body: string): Record<string, unknown> | null 
    } else return null;
   }
   // Duplicate JSON properties must not silently override summary authority.
-  const keys = [...lines[0].matchAll(/"((?:\\.|[^"\\])*)"\s*:/g)].map(match => JSON.parse('"' + match[1] + '"'));
+  const keys = [...lines[0].matchAll(/"((?:\\.|[^"\\])*)"\s*:/g)].map(match => JSON.parse('"' + match[1] + '"') as string);
   if (new Set(keys).size !== keys.length) return null;
   return facts;
  } catch { return null; }

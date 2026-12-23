@@ -14951,7 +14951,7 @@ function parseMarkdown(content, cachedFrontmatter, frontmatterAliases, dictionar
   if ((raw.healthmd_injection_kind === void 0 || raw.healthmd_injection_kind === null) && (raw.healthmd_daily_injection_v1 !== void 0 || raw.healthmd_daily_injection_v2 !== void 0)) return null;
   if (raw.healthmd_injection_kind === null && raw.healthmd_daily_injection_v1 === null) return null;
   if (raw.healthmd_injection_kind !== void 0 && raw.healthmd_injection_kind !== null) {
-    if (!["daily_capture_v1", "daily_capture_v2"].includes(String(raw.healthmd_injection_kind))) return null;
+    if (raw.healthmd_injection_kind !== "daily_capture_v1" && raw.healthmd_injection_kind !== "daily_capture_v2") return null;
     const night = raw.healthmd_injection_kind === "daily_capture_v2";
     const inactive = raw[night ? "healthmd_daily_injection_v1" : "healthmd_daily_injection_v2"];
     if (inactive !== void 0 && inactive !== null) return null;

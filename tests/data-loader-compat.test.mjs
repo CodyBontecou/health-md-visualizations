@@ -1301,3 +1301,29 @@ test('Apple local notes alone and with accepted JSON deduplicate after foregroun
  }
  }
 });
+
+// A vault that exported monthly summaries before the app replaced them with
+// range summaries, then switched to Morning ends. The range must not vanish.
+for (const suffix of [".json", ".csv", ".md", "-bases.md"]) {
+	test(`DataLoader lists native Morning ends ranges beside older monthly summaries (${suffix})`, async () => {
+		const { DataLoader, TFile, TFolder } = await loadDataLoaderHarness();
+		const contents = new Map([
+			["Health/Rollups/Monthly/2026-08.json", await readFile(path.join(process.cwd(), "examples/Health/Rollups/Monthly/2026-08.json"), "utf8")],
+			[`Health/Rollups/Range/range${suffix}`, await readFile(path.join(process.cwd(), `tests/fixtures/rollup-summary-v11/native-apple-v11${suffix}`), "utf8")],
+		]);
+		const files = [...contents.keys()].map((file) => new TFile(file));
+		const rollups = new TFolder("Health/Rollups", [
+			new TFolder("Health/Rollups/Monthly", [files[0]]),
+			new TFolder("Health/Rollups/Range", [files[1]]),
+		]);
+		const folder = new TFolder("Health", [rollups]);
+		const loader = new DataLoader({
+			getAbstractFileByPath: (name) => name === "Health" ? folder : name === "Health/Rollups" ? rollups : files.find((file) => file.path === name),
+			read: async (file) => contents.get(file.path),
+		}, { dataFolder: "Health", filePattern: "*", dataFormat: "auto", dataFolderGranularity: "flat", dataFolderCustomPathTemplate: "" });
+		const loaded = await loader.loadRollups();
+		assert.deepEqual(loaded.map((rollup) => rollup.rollupPeriod).sort(), ["monthly", "range"]);
+		assert.ok(Object.keys(loaded.find((rollup) => rollup.rollupPeriod === "range").metrics).length > 0);
+		assert.deepEqual(loader.getLastLoadReport().skippedFiles, []);
+	});
+}

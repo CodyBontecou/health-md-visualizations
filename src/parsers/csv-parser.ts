@@ -1185,7 +1185,7 @@ function buildDayFromRows(
     const workoutRows = rows.filter(row => normalizeLabel(row.category) === "native detail" && normalizeLabel(row.metric) === "workout");
     if (workoutRows.length) {
         try {
-            const records = nativeWorkoutDetails(workoutRows.map(row => JSON.parse(row.value)), authority.profile);
+            const records = nativeWorkoutDetails(workoutRows.map(row => JSON.parse(row.value) as unknown), authority.profile);
             if (!records || records.some((record, index) => workoutRows[index].unit !== "json" || workoutRows[index].timestamp !== record.sample.startTimeISO)) return null;
             attachNativeWorkoutDetails(day, records);
         } catch { return null; }
@@ -1193,7 +1193,7 @@ function buildDayFromRows(
     const mindfulnessRows = rows.filter(row => normalizeLabel(row.category) === "native detail" && normalizeLabel(row.metric) === "mindfulness record");
     if (mindfulnessRows.length) {
         try {
-            const records = nativeMindfulnessDetails(mindfulnessRows.map(row => JSON.parse(row.value)), authority.profile);
+            const records = nativeMindfulnessDetails(mindfulnessRows.map(row => JSON.parse(row.value) as unknown), authority.profile);
             if (!records || records.some((record, index) => mindfulnessRows[index].unit !== "json" || mindfulnessRows[index].timestamp !== mindfulnessRecordTimestamp(record))) return null;
             attachNativeMindfulnessDetails(day, records);
         } catch { return null; }
@@ -1201,7 +1201,7 @@ function buildDayFromRows(
     const activityRows = rows.filter(row => normalizeLabel(row.category) === "native detail" && normalizeLabel(row.metric) === "activity record");
     if (activityRows.length) {
         try {
-            const records = nativeActivityDetails(activityRows.map(row => JSON.parse(row.value)), authority.profile);
+            const records = nativeActivityDetails(activityRows.map(row => JSON.parse(row.value) as unknown), authority.profile);
             if (!records || records.some((record, index) => activityRows[index].unit !== "json" || activityRows[index].timestamp !== activityRecordTimestamp(record))) return null;
             attachNativeActivityDetails(day, records);
         } catch { return null; }
