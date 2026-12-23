@@ -10,6 +10,8 @@ import type HealthMdPlugin from "./main";
 import { DataPointClickAction, HealthDay, HealthRollupSummary, HitRegion, HitRegistry, VisualizationContext, VizConfig } from "./types";
 import { setupCanvas, resolveTheme, formatDuration } from "./canvas-utils";
 import { doseStatusKind } from "./medication-utils";
+import { calculateRollups, withCalculatedRollups } from "./calculated-rollups";
+import type { ParsedHealthMetricDataDictionary } from "./healthmd-schema";
 import { HTML_VISUALIZATIONS, ROLLUP_ONLY_VISUALIZATIONS, VISUALIZATIONS } from "./visualizations";
 import {
 	parseFrontmatterVariableReference,
@@ -543,6 +545,18 @@ function filterByDateRange(
 	return result;
 }
 
+/** Loaded days are cached as one array until the vault changes, so several blocks share one calculation. */
+const calculatedRollupCache = new WeakMap<HealthDay[], HealthRollupSummary[]>();
+
+function calculatedRollupsFor(days: HealthDay[], dictionary?: ParsedHealthMetricDataDictionary): HealthRollupSummary[] {
+	let rollups = calculatedRollupCache.get(days);
+	if (!rollups) {
+		rollups = calculateRollups(days, dictionary);
+		calculatedRollupCache.set(days, rollups);
+	}
+	return rollups;
+}
+
 function filterRollupsByDateRange(
 	rollups: HealthRollupSummary[],
 	range: DateRange
@@ -940,19 +954,24 @@ export async function renderCodeBlock(
 
 	const allData = await plugin.dataLoader.load();
 	const data = filterByDateRange(allData, range);
-	const rollups = filterRollupsByDateRange(plugin.dataLoader.getLastRollups(), range);
+	const rollupOnly = ROLLUP_ONLY_VISUALIZATIONS.has(config.type);
+	const dictionary = plugin.dataLoader.getDataDictionary() ?? undefined;
+	const exportedRollups = plugin.dataLoader.getLastRollups();
+	const rollups = filterRollupsByDateRange(
+		rollupOnly ? withCalculatedRollups(exportedRollups, calculatedRollupsFor(allData, dictionary)) : exportedRollups,
+		range
+	);
 	const visualizationContext: VisualizationContext = {
 		rollups,
-		dictionary: plugin.dataLoader.getDataDictionary() ?? undefined,
+		dictionary,
 		loadReport: plugin.dataLoader.getLastLoadReport(),
 	};
-	const rollupOnly = ROLLUP_ONLY_VISUALIZATIONS.has(config.type);
 
 	// HTML-only visualizations (no canvas)
 	const htmlRenderFn = HTML_VISUALIZATIONS[config.type];
 	if (htmlRenderFn) {
 		if (rollupOnly ? !rollups.length : !allData.length) {
-			el.createEl("p", { text: rollupOnly ? "No Health.md roll-up summaries found." : noHealthDataMessage(plugin) });
+			el.createEl("p", { text: rollupOnly ? (allData.length ? `No roll-ups in range (${describeRange(range)}).` : noHealthDataMessage(plugin)) : noHealthDataMessage(plugin) });
 			return;
 		}
 		if (!rollupOnly && !data.length) {

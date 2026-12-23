@@ -193,7 +193,7 @@ The following types are backed by the canonical summary metric layer and data di
 
 - `metric-trend` — any observed numeric canonical key, with optional rolling average and user reference line
 - `cardio-fitness-freshness` — VO₂ Max measured-vs-carried-forward provenance
-- `rollup-explorer` — exported v9 range and historical weekly/monthly/yearly rules, coverage, and statistics
+- `rollup-explorer` — weekly, monthly, yearly and range summaries with rules, coverage, and statistics. Weekly, monthly and yearly roll-ups are calculated from your daily files, so they need no summary export. An exported summary is used instead unless your daily files cover more of its days. Range summaries always come from the Health.md app (**Range summary** in its export settings)
 - `capture-coverage-calendar` — compact export completeness only
 - `blood-pressure-bands`, `glucose-range`, and `body-composition`
 - `running-form`, `cycling-performance`, and `hearing-exposure`
@@ -614,7 +614,7 @@ The plugin auto-detects the data format from the file extension. Each file shoul
 - `.md`: Markdown with Health.md YAML frontmatter, or metadata-free Markdown containing supported granular tables and an ISO date. Versioned capture fields and timezone context are retained when present. Human-readable prose is not guessed into canonical units.
 - Obsidian Bases: YAML frontmatter using the same daily schema. The parser reads `workout_details`, medication details, compact capture diagnostics, and canonical units from current v8 and historical exports.
 
-V9 range and historical weekly, monthly, and yearly `healthmd.rollup_summary` files under `Health/Rollups/` are indexed separately and never treated as daily chart points.
+V9 range and historical weekly, monthly, and yearly `healthmd.rollup_summary` files under `Health/Rollups/` are indexed separately and never treated as daily chart points. Weekly, monthly, and yearly roll-ups are also calculated from daily files, so a missing or outdated summary file does not leave a gap.
 
 The top-level `date` field on each day must be a `YYYY-MM-DD` ISO date — the date filter does fast lexicographic comparisons against this field.
 
