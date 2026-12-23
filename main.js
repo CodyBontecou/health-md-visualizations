@@ -514,9 +514,9 @@ var require_leaflet_src = __commonJS({
       Events.fireEvent = Events.fire;
       Events.hasEventListeners = Events.listens;
       var Evented = Class.extend(Events);
-      function Point(x, y, round) {
-        this.x = round ? Math.round(x) : x;
-        this.y = round ? Math.round(y) : y;
+      function Point(x, y, round2) {
+        this.x = round2 ? Math.round(x) : x;
+        this.y = round2 ? Math.round(y) : y;
       }
       var trunc = Math.trunc || function(v) {
         return v > 0 ? Math.floor(v) : Math.ceil(v);
@@ -646,7 +646,7 @@ var require_leaflet_src = __commonJS({
           return "Point(" + formatNum(this.x) + ", " + formatNum(this.y) + ")";
         }
       };
-      function toPoint(x, y, round) {
+      function toPoint(x, y, round2) {
         if (x instanceof Point) {
           return x;
         }
@@ -659,7 +659,7 @@ var require_leaflet_src = __commonJS({
         if (typeof x === "object" && "x" in x && "y" in x) {
           return new Point(x.x, x.y);
         }
-        return new Point(x, y, round);
+        return new Point(x, y, round2);
       }
       function Bounds(a, b) {
         if (!a) {
@@ -704,11 +704,11 @@ var require_leaflet_src = __commonJS({
         },
         // @method getCenter(round?: Boolean): Point
         // Returns the center point of the bounds.
-        getCenter: function(round) {
+        getCenter: function(round2) {
           return toPoint(
             (this.min.x + this.max.x) / 2,
             (this.min.y + this.max.y) / 2,
-            round
+            round2
           );
         },
         // @method getBottomLeft(): Point
@@ -1946,18 +1946,18 @@ var require_leaflet_src = __commonJS({
           this._animId = requestAnimFrame(this._animate, this);
           this._step();
         },
-        _step: function(round) {
+        _step: function(round2) {
           var elapsed = +/* @__PURE__ */ new Date() - this._startTime, duration2 = this._duration * 1e3;
           if (elapsed < duration2) {
-            this._runFrame(this._easeOut(elapsed / duration2), round);
+            this._runFrame(this._easeOut(elapsed / duration2), round2);
           } else {
             this._runFrame(1);
             this._complete();
           }
         },
-        _runFrame: function(progress, round) {
+        _runFrame: function(progress, round2) {
           var pos = this._startPos.add(this._offset.multiplyBy(progress));
-          if (round) {
+          if (round2) {
             pos._round();
           }
           setPosition(this._el, pos);
@@ -4060,7 +4060,7 @@ var require_leaflet_src = __commonJS({
           }
         }
       });
-      function clipPolygon(points, bounds, round) {
+      function clipPolygon(points, bounds, round2) {
         var clippedPoints, edges = [1, 4, 2, 8], i, j, k, a, b, len, edge2, p;
         for (i = 0, len = points.length; i < len; i++) {
           points[i]._code = _getBitCode(points[i], bounds);
@@ -4073,13 +4073,13 @@ var require_leaflet_src = __commonJS({
             b = points[j];
             if (!(a._code & edge2)) {
               if (b._code & edge2) {
-                p = _getEdgeIntersection(b, a, edge2, bounds, round);
+                p = _getEdgeIntersection(b, a, edge2, bounds, round2);
                 p._code = _getBitCode(p, bounds);
                 clippedPoints.push(p);
               }
               clippedPoints.push(a);
             } else if (!(b._code & edge2)) {
-              p = _getEdgeIntersection(b, a, edge2, bounds, round);
+              p = _getEdgeIntersection(b, a, edge2, bounds, round2);
               p._code = _getBitCode(p, bounds);
               clippedPoints.push(p);
             }
@@ -4200,7 +4200,7 @@ var require_leaflet_src = __commonJS({
         return reducedPoints;
       }
       var _lastCode;
-      function clipSegment(a, b, bounds, useLastCode, round) {
+      function clipSegment(a, b, bounds, useLastCode, round2) {
         var codeA = useLastCode ? _lastCode : _getBitCode(a, bounds), codeB = _getBitCode(b, bounds), codeOut, p, newCode;
         _lastCode = codeB;
         while (true) {
@@ -4211,7 +4211,7 @@ var require_leaflet_src = __commonJS({
             return false;
           }
           codeOut = codeA || codeB;
-          p = _getEdgeIntersection(a, b, codeOut, bounds, round);
+          p = _getEdgeIntersection(a, b, codeOut, bounds, round2);
           newCode = _getBitCode(p, bounds);
           if (codeOut === codeA) {
             a = p;
@@ -4222,7 +4222,7 @@ var require_leaflet_src = __commonJS({
           }
         }
       }
-      function _getEdgeIntersection(a, b, code, bounds, round) {
+      function _getEdgeIntersection(a, b, code, bounds, round2) {
         var dx = b.x - a.x, dy = b.y - a.y, min = bounds.min, max = bounds.max, x, y;
         if (code & 8) {
           x = a.x + dx * (max.y - a.y) / dy;
@@ -4237,7 +4237,7 @@ var require_leaflet_src = __commonJS({
           x = min.x;
           y = a.y + dy * (min.x - a.x) / dx;
         }
-        return new Point(x, y, round);
+        return new Point(x, y, round2);
       }
       function _getBitCode(p, bounds) {
         var code = 0;
@@ -9687,8 +9687,8 @@ function sourceClocksAgree(value, path = []) {
   if (!object(value)) return true;
   const clocks = [["timestamp", "exactTime"], ["startTimeISO", "exactStartTime"], ["endTimeISO", "exactEndTime"]];
   if (path.at(-1) === "segments") clocks.push(["startTime", "exactStartTime"], ["endTime", "exactEndTime"]);
-  for (const [clock, exact] of clocks) {
-    if (value[clock] !== void 0 && !exactSourceClockAgrees(value[clock], value[exact])) return false;
+  for (const [clock2, exact] of clocks) {
+    if (value[clock2] !== void 0 && !exactSourceClockAgrees(value[clock2], value[exact])) return false;
   }
   return Object.entries(value).every(([key, child]) => ["metadata", "sourceRevision", "device", "identity", "correlatedSourceIds"].includes(key) || key.startsWith("exact") || sourceClocksAgree(child, [...path, key]));
 }
@@ -9791,8 +9791,8 @@ function exactPublicClock(value) {
   try {
     const whole = new Date(value.epochSecond * 1e3).toISOString().slice(0, 19);
     const fraction = value.nano ? "." + String(value.nano).padStart(9, "0").replace(/0+$/, "") : "";
-    const clock = whole + fraction + "Z";
-    return exactSourceClockAgrees(clock, value) ? clock : null;
+    const clock2 = whole + fraction + "Z";
+    return exactSourceClockAgrees(clock2, value) ? clock2 : null;
   } catch (e) {
     return null;
   }
@@ -10574,8 +10574,8 @@ function readScopedAndroidNightCapture(json) {
     const timeProperty = properties.find((p) => p.key === "time_context");
     if (!timeProperty) return null;
     const clockProperties = topLevelJsonObjectProperties(json.slice(timeProperty.valueStart, timeProperty.valueEnd));
-    const clock = record4(envelope.time_context);
-    if (!clockProperties || clockProperties.length !== 2 || new Set(clockProperties.map((p) => p.key)).size !== 2 || !clock || Object.keys(clock).sort().join(",") !== "calendar_timezone,timestamp_timezone" || typeof clock.calendar_timezone !== "string" || !timezone(clock.calendar_timezone) || clock.timestamp_timezone !== clock.calendar_timezone) return null;
+    const clock2 = record4(envelope.time_context);
+    if (!clockProperties || clockProperties.length !== 2 || new Set(clockProperties.map((p) => p.key)).size !== 2 || !clock2 || Object.keys(clock2).sort().join(",") !== "calendar_timezone,timestamp_timezone" || typeof clock2.calendar_timezone !== "string" || !timezone(clock2.calendar_timezone) || clock2.timestamp_timezone !== clock2.calendar_timezone) return null;
     const nativeProperties = topLevelJsonObjectProperties(envelope.record_json);
     if (!nativeProperties) return null;
     const seen = /* @__PURE__ */ new Set();
@@ -10592,7 +10592,7 @@ function readScopedAndroidNightCapture(json) {
     if (envelope.record_profile === "android-frozen-v4") {
       if ("schemaVersion" in header || "schemaProfile" in header) return null;
     } else if (header.schemaVersion !== 5 || header.schemaProfile !== "android-analytical-v5") return null;
-    return { recordJson: envelope.record_json, profile: envelope.record_profile, calendar: clock.calendar_timezone };
+    return { recordJson: envelope.record_json, profile: envelope.record_profile, calendar: clock2.calendar_timezone };
   } catch (e) {
     return null;
   }
@@ -10673,10 +10673,10 @@ function sleepSummaryFacts(body2) {
   try {
     const facts = record4(JSON.parse(lines[0].slice((marker + " `").length, -1)));
     if (!facts) return null;
-    const numeric = ["sleep_total_hours", "sleep_deep_hours", "sleep_rem_hours", "sleep_core_hours", "sleep_light_hours", "sleep_awake_hours", "sleep_in_bed_hours"];
+    const numeric2 = ["sleep_total_hours", "sleep_deep_hours", "sleep_rem_hours", "sleep_core_hours", "sleep_light_hours", "sleep_awake_hours", "sleep_in_bed_hours"];
     const clocks = ["sleep_bedtime", "sleep_wake"];
     for (const [key, value] of Object.entries(facts)) {
-      if (numeric.includes(key)) {
+      if (numeric2.includes(key)) {
         if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return null;
       } else if (clocks.includes(key)) {
         if (typeof value !== "number" || !Number.isInteger(value) || value < 0 || value >= 1440) return null;
@@ -12195,11 +12195,11 @@ function normalizeScore(value) {
   return void 0;
 }
 function normalizeMoodValence(value, hint = "valence") {
-  const numeric = parseNumber(value);
-  if (numeric !== void 0) {
-    if (hint === "score") return normalizeScore(numeric);
-    if (numeric >= -1 && numeric <= 1) return clampValence(numeric);
-    return normalizeScore(numeric);
+  const numeric2 = parseNumber(value);
+  if (numeric2 !== void 0) {
+    if (hint === "score") return normalizeScore(numeric2);
+    if (numeric2 >= -1 && numeric2 <= 1) return clampValence(numeric2);
+    return normalizeScore(numeric2);
   }
   if (typeof value !== "string") return void 0;
   const key = normalizeKey(value);
@@ -13409,20 +13409,20 @@ function parseWorkoutRows(rows) {
     const activityPrefix = current.activityType ? `${current.activityType} ` : "";
     const field = activityPrefix && metric.toLowerCase().startsWith(activityPrefix.toLowerCase()) ? metric.slice(activityPrefix.length) : metric;
     const normalizedField = normalizeLabel(field);
-    const numeric = parseNumber2(row.value);
+    const numeric2 = parseNumber2(row.value);
     const lapMatch = /^lap (\d+) (distance|duration|pace)$/i.exec(field);
     const splitMatch = /^split (\d+) (pace|avg heart rate)$/i.exec(field);
     if (lapMatch) {
       const interval = intervalFor(currentLaps, Number(lapMatch[1]));
-      if (lapMatch[2].toLowerCase() === "distance") interval.distance = numeric;
-      else if (lapMatch[2].toLowerCase() === "duration") interval.duration = numeric != null ? numeric : 0;
+      if (lapMatch[2].toLowerCase() === "distance") interval.distance = numeric2;
+      else if (lapMatch[2].toLowerCase() === "duration") interval.duration = numeric2 != null ? numeric2 : 0;
       else interval.paceFormatted = row.value;
       continue;
     }
     if (splitMatch) {
       const interval = intervalFor(currentSplits, Number(splitMatch[1]));
       if (splitMatch[2].toLowerCase() === "pace") interval.paceFormatted = row.value;
-      else interval.avgHeartRate = numeric;
+      else interval.avgHeartRate = numeric2;
       continue;
     }
     switch (normalizedField) {
@@ -13434,12 +13434,12 @@ function parseWorkoutRows(rows) {
         current.isIndoor = normalizeLabel(row.value) === "indoor";
         break;
       case "duration":
-        current.duration = numeric != null ? numeric : 0;
+        current.duration = numeric2 != null ? numeric2 : 0;
         break;
       case "distance":
-        current.distance = numeric;
-        current.distanceMeters = numeric;
-        current.distanceKm = numeric === void 0 ? void 0 : numeric / 1e3;
+        current.distance = numeric2;
+        current.distanceMeters = numeric2;
+        current.distanceKm = numeric2 === void 0 ? void 0 : numeric2 / 1e3;
         break;
       case "avg pace":
         current.avgPaceFormatted = row.value;
@@ -13448,41 +13448,41 @@ function parseWorkoutRows(rows) {
         current.avgSpeedFormatted = row.value;
         break;
       case "calories":
-        current.calories = numeric;
+        current.calories = numeric2;
         break;
       case "avg heart rate":
-        current.avgHeartRate = numeric;
+        current.avgHeartRate = numeric2;
         break;
       case "max heart rate":
-        current.maxHeartRate = numeric;
+        current.maxHeartRate = numeric2;
         break;
       case "min heart rate":
-        current.minHeartRate = numeric;
+        current.minHeartRate = numeric2;
         break;
       case "avg cadence":
-        if (normalizeLabel(row.unit) === "rpm") current.avgCyclingCadence = numeric;
-        else current.avgRunningCadence = numeric;
+        if (normalizeLabel(row.unit) === "rpm") current.avgCyclingCadence = numeric2;
+        else current.avgRunningCadence = numeric2;
         break;
       case "avg stride length":
-        current.avgStrideLength = numeric;
+        current.avgStrideLength = numeric2;
         break;
       case "avg ground contact":
-        current.avgGroundContactTime = numeric;
+        current.avgGroundContactTime = numeric2;
         break;
       case "avg vertical oscillation":
-        current.avgVerticalOscillation = numeric;
+        current.avgVerticalOscillation = numeric2;
         break;
       case "avg power":
-        current.avgPower = numeric;
+        current.avgPower = numeric2;
         break;
       case "max power":
-        current.maxPower = numeric;
+        current.maxPower = numeric2;
         break;
       case "elevation gain":
-        current.elevationGainMeters = numeric;
+        current.elevationGainMeters = numeric2;
         break;
       case "elevation loss":
-        current.elevationLossMeters = numeric;
+        current.elevationLossMeters = numeric2;
         break;
     }
   }
@@ -13634,17 +13634,17 @@ function buildDayFromRows(date, rows, metadataRows = [], dictionary, captureCoun
   const deepSleep = (_m = sleepSeconds("Deep Sleep")) != null ? _m : stageSummary("deep");
   const remSleep = (_n = sleepSeconds("REM Sleep")) != null ? _n : stageSummary("rem");
   if (authority.androidSleep && (sleepSeconds("Core Sleep") !== void 0 || sleepStages.some((stage) => stage.stage === "core"))) return null;
-  const coreSleep = authority.androidSleep ? void 0 : (_p = (_o = sleepSeconds("Core Sleep")) != null ? _o : sleepSeconds("Light Sleep")) != null ? _p : stageSummary("core");
+  const coreSleep2 = authority.androidSleep ? void 0 : (_p = (_o = sleepSeconds("Core Sleep")) != null ? _o : sleepSeconds("Light Sleep")) != null ? _p : stageSummary("core");
   const lightSleep = authority.androidSleep ? (_q = sleepSeconds("Light Sleep")) != null ? _q : stageSummary("light") : void 0;
   const awakeTime = (_r = successorSleep ? sleepSeconds("Awake Time") : getNum(rows, "Sleep", "Awake Time")) != null ? _r : stageSummary("awake");
-  if ((successorSleep ? [sleepTotal, deepSleep, remSleep, coreSleep, lightSleep, awakeTime].some((value) => value !== void 0) || getString(rows, "Sleep", "Bedtime") !== void 0 || getString(rows, "Sleep", "Wake Time") !== void 0 : (sleepTotal != null ? sleepTotal : 0) > 0) || sleepStages.length || nativeSessions.length) {
+  if ((successorSleep ? [sleepTotal, deepSleep, remSleep, coreSleep2, lightSleep, awakeTime].some((value) => value !== void 0) || getString(rows, "Sleep", "Bedtime") !== void 0 || getString(rows, "Sleep", "Wake Time") !== void 0 : (sleepTotal != null ? sleepTotal : 0) > 0) || sleepStages.length || nativeSessions.length) {
     day.sleep = {
       ...nativeSessions.length ? { sleepSessions: nativeSessions } : {},
       sleepStages,
       totalDuration: sleepTotal,
       deepSleep,
       remSleep,
-      coreSleep,
+      coreSleep: coreSleep2,
       ...authority.androidSleep ? { lightSleep } : {},
       awakeTime,
       bedtime: (_u = (_t = getString(rows, "Sleep", "Bedtime")) != null ? _t : successorSleep ? void 0 : (_s = sleepStages[0]) == null ? void 0 : _s.startDate) != null ? _u : "",
@@ -14332,10 +14332,10 @@ function absoluteDateMs(raw) {
 function timestampMsOnDate(date, raw, dayOffset) {
   const absolute = absoluteDateMs(raw);
   if (absolute !== void 0) return absolute;
-  const clock = parseClockTime(raw);
-  if (!clock) return void 0;
+  const clock2 = parseClockTime(raw);
+  if (!clock2) return void 0;
   const dateForOffset = addDaysIso(date, dayOffset);
-  const ms = (/* @__PURE__ */ new Date(`${dateForOffset}T${pad2(clock.h)}:${pad2(clock.m)}:${pad2(clock.s)}`)).getTime();
+  const ms = (/* @__PURE__ */ new Date(`${dateForOffset}T${pad2(clock2.h)}:${pad2(clock2.m)}:${pad2(clock2.s)}`)).getTime();
   return isFinite(ms) ? ms : void 0;
 }
 function extractDateFromContent(content) {
@@ -14705,9 +14705,9 @@ function parseDistanceToMeters(raw) {
 function buildLocalDateTime(date, rawTime) {
   if (!rawTime) return void 0;
   if (absoluteDateMs(rawTime) !== void 0) return rawTime;
-  const clock = parseClockTime(rawTime);
-  if (!clock) return void 0;
-  return `${date}T${pad2(clock.h)}:${pad2(clock.m)}:${pad2(clock.s)}`;
+  const clock2 = parseClockTime(rawTime);
+  if (!clock2) return void 0;
+  return `${date}T${pad2(clock2.h)}:${pad2(clock2.m)}:${pad2(clock2.s)}`;
 }
 function addSecondsToTimestamp(timestamp2, seconds) {
   if (!timestamp2 || !Number.isFinite(seconds) || seconds <= 0) return void 0;
@@ -15613,21 +15613,21 @@ function sleepRangeAuthority(record5, calendar) {
   const profile = readAliasedValue(record5, ["schema_profile", "schemaProfile"], nonBlankString);
   const source = readAliasedValue(record5, ["source_schema_profile", "sourceSchemaProfile"], nonBlankString);
   if (!profile.valid || profile.value !== "apple-rollup-v11" || !source.valid || source.value !== "apple-v11") return null;
-  const clock = readSleepAuthority({
+  const clock2 = readSleepAuthority({
     schema: HEALTHMD_HEALTH_DATA_SCHEMA,
     schema_version: 11,
     schema_profile: "apple-v11",
     time_context: record5.time_context,
     timeContext: record5.timeContext
   });
-  if (!(clock == null ? void 0 : clock.context) || clock.context.calendar_timezone !== calendar) return null;
+  if (!(clock2 == null ? void 0 : clock2.context) || clock2.context.calendar_timezone !== calendar) return null;
   return {
     schemaProfile: profile.value,
     schema_profile: profile.value,
     sourceSchemaProfile: source.value,
     source_schema_profile: source.value,
-    timeContext: clock.context,
-    time_context: clock.context
+    timeContext: clock2.context,
+    time_context: clock2.context
   };
 }
 function buildRollupSummary(record5) {
@@ -17381,6 +17381,715 @@ function migrateRetiredMapTileDefaults(settings) {
 // src/renderer.ts
 var import_obsidian2 = require("obsidian");
 
+// src/rollup-rules.ts
+var ROLLUP_RULE_GROUPS = [
+  {
+    primary: "sum",
+    statistics: ["sum", "daily_average", "minimum_daily_value", "maximum_daily_value", "days_counted"],
+    notes: "Sum the daily values in the period. Daily averages divide by days with data, not calendar days.",
+    metrics: [
+      ["active_calories", "Active Energy", "Activity", "kcal"],
+      ["alcoholic_beverages", "Alcoholic Beverages", "Other", "drinks"],
+      ["basal_calories", "Resting Energy", "Activity", "kcal"],
+      ["biotin_ug", "Biotin", "Vitamins", "\xB5g"],
+      ["caffeine_mg", "Caffeine", "Nutrition", "mg"],
+      ["calcium_mg", "Calcium", "Minerals", "mg"],
+      ["carbohydrates_g", "Carbohydrates", "Nutrition", "g"],
+      ["chloride_mg", "Chloride", "Minerals", "mg"],
+      ["cholesterol_mg", "Cholesterol", "Nutrition", "mg"],
+      ["chromium_ug", "Chromium", "Minerals", "\xB5g"],
+      ["copper_mg", "Copper", "Minerals", "mg"],
+      ["cycling_km", "Cycling Distance", "Cycling", "km"],
+      ["cycling_mi", "Cycling Distance", "Cycling", "mi"],
+      ["daily_mood_count", "Daily Mood", "Mindfulness", "count"],
+      ["dietary_calories", "Dietary Energy", "Nutrition", "kcal"],
+      ["downhill_snow_km", "Downhill Snow Sports Distance", "Activity", "km"],
+      ["downhill_snow_mi", "Downhill Snow Sports Distance", "Activity", "mi"],
+      ["exercise_minutes", "Exercise Time", "Activity", "min"],
+      ["fat_g", "Total Fat", "Nutrition", "g"],
+      ["fiber_g", "Fiber", "Nutrition", "g"],
+      ["flights_climbed", "Flights Climbed", "Activity", "floors"],
+      ["folate_ug", "Folate", "Vitamins", "\xB5g"],
+      ["handwashing", "Handwashing", "Other", "events"],
+      ["inhaler_usage", "Inhaler Usage", "Respiratory", "uses"],
+      ["insulin_delivery_iu", "Insulin Delivery", "Other", "IU"],
+      ["intermenstrual_bleeding", "Spotting", "Reproductive Health", ""],
+      ["iodine_ug", "Iodine", "Minerals", "\xB5g"],
+      ["iron_mg", "Iron", "Minerals", "mg"],
+      ["magnesium_mg", "Magnesium", "Minerals", "mg"],
+      ["manganese_mg", "Manganese", "Minerals", "mg"],
+      ["medication_dose_count", "Medications", "Medications", "count"],
+      ["medication_skipped_count", "Medications", "Medications", "count"],
+      ["medication_taken_count", "Medications", "Medications", "count"],
+      ["mindful_minutes", "Mindful Minutes", "Mindfulness", "min"],
+      ["mindful_sessions", "Mindful Sessions", "Mindfulness", "sessions"],
+      ["molybdenum_ug", "Molybdenum", "Minerals", "\xB5g"],
+      ["momentary_emotion_count", "Momentary Emotions", "Mindfulness", "count"],
+      ["monounsaturated_fat_g", "Monounsaturated Fat", "Nutrition", "g"],
+      ["mood_entries", "Mood Entries", "Mindfulness", "entries"],
+      ["move_minutes", "Move Time", "Activity", "min"],
+      ["niacin_mg", "Niacin (B3)", "Vitamins", "mg"],
+      ["number_of_falls", "Number of Falls", "Other", "falls"],
+      ["pantothenic_acid_mg", "Pantothenic Acid (B5)", "Vitamins", "mg"],
+      ["phosphorus_mg", "Phosphorus", "Minerals", "mg"],
+      ["polyunsaturated_fat_g", "Polyunsaturated Fat", "Nutrition", "g"],
+      ["potassium_mg", "Potassium", "Minerals", "mg"],
+      ["protein_g", "Protein", "Nutrition", "g"],
+      ["riboflavin_mg", "Riboflavin (B2)", "Vitamins", "mg"],
+      ["saturated_fat_g", "Saturated Fat", "Nutrition", "g"],
+      ["selenium_ug", "Selenium", "Minerals", "\xB5g"],
+      ["sexual_activity", "Sexual Activity", "Reproductive Health", ""],
+      ["sleep_awake_hours", "Awake During Sleep", "Sleep", "hours"],
+      ["sleep_core_hours", "Core Sleep", "Sleep", "hours"],
+      ["sleep_deep_hours", "Deep Sleep", "Sleep", "hours"],
+      ["sleep_in_bed_hours", "Time in Bed", "Sleep", "hours"],
+      ["sleep_rem_hours", "REM Sleep", "Sleep", "hours"],
+      ["sleep_total_hours", "Total Sleep", "Sleep", "hours"],
+      ["sodium_mg", "Sodium", "Nutrition", "mg"],
+      ["stand_hours", "Stand Hours", "Activity", "hours"],
+      ["stand_time_minutes", "Stand Time", "Activity", "min"],
+      ["steps", "Steps", "Activity", "steps"],
+      ["sugar_g", "Sugar", "Nutrition", "g"],
+      ["swimming_m", "Swimming Distance", "Activity", "m"],
+      ["swimming_strokes", "Swimming Strokes", "Activity", "strokes"],
+      ["symptom_abdominal_cramps", "Abdominal Cramps", "Symptoms", ""],
+      ["symptom_acne", "Acne", "Symptoms", ""],
+      ["symptom_appetite_changes", "Appetite Changes", "Symptoms", ""],
+      ["symptom_bladder_incontinence", "Bladder Incontinence", "Symptoms", ""],
+      ["symptom_bloating", "Bloating", "Symptoms", ""],
+      ["symptom_body_ache", "Generalized Body Ache", "Symptoms", ""],
+      ["symptom_breast_pain", "Breast Pain", "Symptoms", ""],
+      ["symptom_chest_pain", "Chest Tightness or Pain", "Symptoms", ""],
+      ["symptom_chills", "Chills", "Symptoms", ""],
+      ["symptom_constipation", "Constipation", "Symptoms", ""],
+      ["symptom_coughing", "Coughing", "Symptoms", ""],
+      ["symptom_diarrhea", "Diarrhea", "Symptoms", ""],
+      ["symptom_dizziness", "Dizziness", "Symptoms", ""],
+      ["symptom_dry_skin", "Dry Skin", "Symptoms", ""],
+      ["symptom_fainting", "Fainting", "Symptoms", ""],
+      ["symptom_fatigue", "Fatigue", "Symptoms", ""],
+      ["symptom_fever", "Fever", "Symptoms", ""],
+      ["symptom_hair_loss", "Hair Loss", "Symptoms", ""],
+      ["symptom_headache", "Headache", "Symptoms", ""],
+      ["symptom_heartburn", "Heartburn", "Symptoms", ""],
+      ["symptom_hot_flashes", "Hot Flashes", "Symptoms", ""],
+      ["symptom_loss_of_smell", "Loss of Smell", "Symptoms", ""],
+      ["symptom_loss_of_taste", "Loss of Taste", "Symptoms", ""],
+      ["symptom_lower_back_pain", "Lower Back Pain", "Symptoms", ""],
+      ["symptom_memory_lapse", "Memory Lapse", "Symptoms", ""],
+      ["symptom_mood_changes", "Mood Changes", "Symptoms", ""],
+      ["symptom_nausea", "Nausea", "Symptoms", ""],
+      ["symptom_night_sweats", "Night Sweats", "Symptoms", ""],
+      ["symptom_pelvic_pain", "Pelvic Pain", "Symptoms", ""],
+      ["symptom_rapid_heartbeat", "Rapid/Pounding Heartbeat", "Symptoms", ""],
+      ["symptom_runny_nose", "Runny Nose", "Symptoms", ""],
+      ["symptom_shortness_of_breath", "Shortness of Breath", "Symptoms", ""],
+      ["symptom_sinus_congestion", "Sinus Congestion", "Symptoms", ""],
+      ["symptom_skipped_heartbeat", "Skipped Heartbeat", "Symptoms", ""],
+      ["symptom_sleep_changes", "Sleep Changes", "Symptoms", ""],
+      ["symptom_sore_throat", "Sore Throat", "Symptoms", ""],
+      ["symptom_vaginal_dryness", "Vaginal Dryness", "Symptoms", ""],
+      ["symptom_vomiting", "Vomiting", "Symptoms", ""],
+      ["symptom_wheezing", "Wheezing", "Symptoms", ""],
+      ["thiamin_mg", "Thiamin (B1)", "Vitamins", "mg"],
+      ["time_in_daylight_min", "Time in Daylight", "Other", "min"],
+      ["toothbrushing", "Toothbrushing", "Other", "events"],
+      ["vitamin_a_ug", "Vitamin A", "Vitamins", "\xB5g"],
+      ["vitamin_b12_ug", "Vitamin B12", "Vitamins", "\xB5g"],
+      ["vitamin_b6_mg", "Vitamin B6", "Vitamins", "mg"],
+      ["vitamin_c_mg", "Vitamin C", "Vitamins", "mg"],
+      ["vitamin_d_ug", "Vitamin D", "Vitamins", "\xB5g"],
+      ["vitamin_e_mg", "Vitamin E", "Vitamins", "mg"],
+      ["vitamin_k_ug", "Vitamin K", "Vitamins", "\xB5g"],
+      ["walking_running_km", "Walking + Running Distance", "Activity", "km"],
+      ["walking_running_mi", "Walking + Running Distance", "Activity", "mi"],
+      ["water_l", "Water", "Nutrition", "L"],
+      ["wheelchair_km", "Wheelchair Distance", "Activity", "km"],
+      ["wheelchair_mi", "Wheelchair Distance", "Activity", "mi"],
+      ["wheelchair_pushes", "Wheelchair Pushes", "Activity", "pushes"],
+      ["workout_calories", "Workouts", "Workouts", "kcal"],
+      ["workout_count", "Workouts", "Workouts", "count"],
+      ["workout_distance_km", "Workouts", "Workouts", "km"],
+      ["workout_distance_mi", "Workouts", "Workouts", "mi"],
+      ["workout_minutes", "Workouts", "Workouts", "min"],
+      ["zinc_mg", "Zinc", "Minerals", "mg"]
+    ]
+  },
+  {
+    primary: "latest",
+    statistics: ["latest", "minimum_daily_value", "maximum_daily_value", "average_of_daily_values", "days_counted"],
+    notes: "Use the latest daily value as the headline period value, with min/max/average for trend context.",
+    metrics: [
+      ["active_medication_count", "Medications", "Medications", "count"],
+      ["archived_medication_count", "Medications", "Medications", "count"],
+      ["blood_alcohol_percent", "Blood Alcohol Content", "Other", "percent"],
+      ["bmi", "Body Mass Index", "Body Measurements", "kg/m\xB2"],
+      ["body_fat_percent", "Body Fat Percentage", "Body Measurements", "percent"],
+      ["cycling_ftp_w", "Functional Threshold Power", "Cycling", "W"],
+      ["height_m", "Height", "Body Measurements", "m"],
+      ["lean_body_mass_kg", "Lean Body Mass", "Body Measurements", "kg"],
+      ["medication_count", "Medications", "Medications", "count"],
+      ["six_min_walk_m", "Six-Minute Walk Distance", "Mobility", "m"],
+      ["vo2_max", "Cardio Fitness", "Activity", "mL/kg/min"],
+      ["vo2_max_age_seconds", "Cardio Fitness", "Activity", "seconds"],
+      ["waist_circumference_cm", "Waist Circumference", "Body Measurements", "cm"],
+      ["walking_steadiness_percent", "Walking Steadiness", "Mobility", "percent"],
+      ["water_temperature", "Water Temperature", "Other", "\xB0C"],
+      ["weight_kg", "Weight", "Body Measurements", "kg"]
+    ]
+  },
+  {
+    primary: "average",
+    statistics: ["average_of_daily_values", "minimum_daily_value", "maximum_daily_value", "latest", "days_counted"],
+    notes: "Daily value is the latest sample for that day; period summaries average daily values while also preserving the latest value.",
+    metrics: [
+      ["afib_burden_percent", "Atrial Fibrillation Burden", "Heart", "percent"],
+      ["basal_body_temperature", "Basal Body Temperature", "Vitals", "\xB0C"],
+      ["electrodermal_activity", "Electrodermal Activity", "Vitals", "\xB5S"],
+      ["fev1_l", "Forced Expiratory Volume (FEV1)", "Respiratory", "L"],
+      ["forced_vital_capacity_l", "Forced Vital Capacity", "Respiratory", "L"],
+      ["heart_rate_recovery", "Heart Rate Recovery", "Heart", "bpm"],
+      ["peak_expiratory_flow", "Peak Expiratory Flow Rate", "Respiratory", "L/min"],
+      ["resting_heart_rate", "Resting Heart Rate", "Heart", "bpm"],
+      ["walking_heart_rate", "Walking Heart Rate Average", "Heart", "bpm"],
+      ["wrist_temperature", "Wrist Temperature", "Vitals", "\xB0C"]
+    ]
+  },
+  {
+    primary: "average",
+    statistics: ["average_of_daily_values", "minimum_daily_value", "maximum_daily_value", "latest", "days_counted"],
+    notes: "Average the exported daily aggregate values; recompute from granular samples in a future roll-up engine when those samples are available.",
+    metrics: [
+      ["average_heart_rate", "Average Heart Rate", "Heart", "bpm"],
+      ["average_mood_percent", "Average Mood Valence", "Mindfulness", "percent"],
+      ["average_mood_valence", "Average Mood Valence", "Mindfulness", ""],
+      ["blood_glucose", "Blood Glucose", "Vitals", "mg/dL"],
+      ["blood_glucose_avg", "Blood Glucose", "Vitals", "mg/dL"],
+      ["blood_oxygen", "Blood Oxygen", "Respiratory", "percent"],
+      ["blood_oxygen_avg", "Blood Oxygen", "Respiratory", "percent"],
+      ["blood_pressure_diastolic", "Blood Pressure (Diastolic)", "Vitals", "mmHg"],
+      ["blood_pressure_diastolic_avg", "Blood Pressure (Diastolic)", "Vitals", "mmHg"],
+      ["blood_pressure_systolic", "Blood Pressure (Systolic)", "Vitals", "mmHg"],
+      ["blood_pressure_systolic_avg", "Blood Pressure (Systolic)", "Vitals", "mmHg"],
+      ["body_temperature", "Body Temperature", "Vitals", "\xB0C"],
+      ["body_temperature_avg", "Body Temperature", "Vitals", "\xB0C"],
+      ["cycling_cadence_rpm", "Cycling Cadence", "Cycling", "rpm"],
+      ["cycling_power_w", "Cycling Power", "Cycling", "W"],
+      ["cycling_speed", "Cycling Speed", "Cycling", "m/s"],
+      ["daily_mood_percent", "Daily Mood", "Mindfulness", "percent"],
+      ["double_support_percent", "Double Support Time", "Mobility", "percent"],
+      ["environmental_sound_db", "Environmental Sound Level", "Hearing", "dB"],
+      ["headphone_audio_db", "Headphone Audio Level", "Hearing", "dB"],
+      ["hrv_ms", "Heart Rate Variability", "Heart", "ms"],
+      ["physical_effort", "Physical Effort", "Activity", "kcal/hr/kg"],
+      ["respiratory_rate", "Respiratory Rate", "Respiratory", "breaths/min"],
+      ["respiratory_rate_avg", "Respiratory Rate", "Respiratory", "breaths/min"],
+      ["running_ground_contact_ms", "Running Ground Contact Time", "Mobility", "ms"],
+      ["running_power_w", "Running Power", "Mobility", "W"],
+      ["running_speed", "Running Speed", "Mobility", "m/s"],
+      ["running_stride_length_m", "Running Stride Length", "Mobility", "m"],
+      ["running_vertical_oscillation_cm", "Running Vertical Oscillation", "Mobility", "cm"],
+      ["stair_ascent_speed", "Stair Ascent Speed", "Mobility", "m/s"],
+      ["stair_descent_speed", "Stair Descent Speed", "Mobility", "m/s"],
+      ["step_length_cm", "Walking Step Length", "Mobility", "cm"],
+      ["walking_asymmetry_percent", "Walking Asymmetry", "Mobility", "percent"],
+      ["walking_speed", "Walking Speed", "Mobility", "m/s"]
+    ]
+  },
+  {
+    primary: "maximum",
+    statistics: ["maximum", "average_of_daily_values", "minimum_daily_value", "days_counted"],
+    notes: "Use the maximum of exported daily maxima for the period maximum.",
+    metrics: [
+      ["blood_glucose_max", "Blood Glucose", "Vitals", "mg/dL"],
+      ["blood_oxygen_max", "Blood Oxygen", "Respiratory", "percent"],
+      ["blood_pressure_diastolic_max", "Blood Pressure (Diastolic)", "Vitals", "mmHg"],
+      ["blood_pressure_systolic_max", "Blood Pressure (Systolic)", "Vitals", "mmHg"],
+      ["body_temperature_max", "Body Temperature", "Vitals", "\xB0C"],
+      ["heart_rate_max", "Maximum Heart Rate", "Heart", "bpm"],
+      ["respiratory_rate_max", "Respiratory Rate", "Respiratory", "breaths/min"],
+      ["underwater_depth_m", "Underwater Depth", "Other", "m"],
+      ["uv_exposure", "UV Exposure", "Other", ""],
+      ["workout_max_heart_rate", "Workouts", "Workouts", "bpm"],
+      ["workout_max_power", "Workouts", "Workouts", "W"]
+    ]
+  },
+  {
+    primary: "minimum",
+    statistics: ["minimum", "average_of_daily_values", "maximum_daily_value", "days_counted"],
+    notes: "Use the minimum of exported daily minima for the period minimum.",
+    metrics: [
+      ["blood_glucose_min", "Blood Glucose", "Vitals", "mg/dL"],
+      ["blood_oxygen_min", "Blood Oxygen", "Respiratory", "percent"],
+      ["blood_pressure_diastolic_min", "Blood Pressure (Diastolic)", "Vitals", "mmHg"],
+      ["blood_pressure_systolic_min", "Blood Pressure (Systolic)", "Vitals", "mmHg"],
+      ["body_temperature_min", "Body Temperature", "Vitals", "\xB0C"],
+      ["heart_rate_min", "Minimum Heart Rate", "Heart", "bpm"],
+      ["respiratory_rate_min", "Respiratory Rate", "Respiratory", "breaths/min"],
+      ["workout_min_heart_rate", "Workouts", "Workouts", "bpm"]
+    ]
+  },
+  {
+    primary: "histogram",
+    statistics: ["latest", "value_counts", "days_counted"],
+    notes: "Keep the latest category value and counts for every category value seen in the period.",
+    metrics: [
+      ["cervical_mucus", "Cervical Mucus Quality", "Reproductive Health", ""],
+      ["menstrual_flow", "Menstrual Flow", "Reproductive Health", ""],
+      ["ovulation_test", "Ovulation Test Result", "Reproductive Health", ""]
+    ]
+  },
+  {
+    primary: "union",
+    statistics: ["union", "value_counts", "days_counted"],
+    notes: "Merge list values across days and keep occurrence counts for each value.",
+    metrics: [
+      ["medication_details", "Medications", "Medications", ""],
+      ["medication_dose_events", "Medications", "Medications", ""],
+      ["medications", "Medications", "Medications", ""],
+      ["mood_associations", "Mood Entries", "Mindfulness", ""],
+      ["mood_labels", "Mood Entries", "Mindfulness", ""],
+      ["workouts", "Workouts", "Workouts", ""]
+    ]
+  },
+  {
+    primary: "time_of_day",
+    statistics: ["earliest_time", "latest_time", "average_time_of_day", "days_counted"],
+    notes: "Summarize the time-of-day values across days; keep dates separate from clock-time calculations.",
+    metrics: [
+      ["sleep_bedtime", "Bedtime", "Sleep", "time"],
+      ["sleep_wake", "Wake Time", "Sleep", "time"]
+    ]
+  },
+  {
+    primary: "latest",
+    statistics: ["latest", "value_counts", "days_counted"],
+    notes: "Keep the latest provenance value and report value counts across captured days.",
+    metrics: [
+      ["vo2_max_carried_forward", "Cardio Fitness", "Activity", "boolean"],
+      ["vo2_max_source_end", "Cardio Fitness", "Activity", "datetime"],
+      ["vo2_max_source_start", "Cardio Fitness", "Activity", "datetime"],
+      ["vo2_max_source_uuid", "Cardio Fitness", "Activity", "uuid"]
+    ]
+  },
+  {
+    primary: "weighted_average",
+    statistics: ["weighted_average", "minimum_daily_value", "maximum_daily_value", "latest", "days_counted"],
+    notes: "Daily workout values are duration-weighted. Period roll-ups should recompute from workout details when present; otherwise average daily values.",
+    metrics: [
+      ["workout_avg_heart_rate", "Workouts", "Workouts", "bpm"],
+      ["workout_avg_power", "Workouts", "Workouts", "W"],
+      ["workout_cycling_cadence", "Workouts", "Workouts", "rpm"],
+      ["workout_running_cadence", "Workouts", "Workouts", "spm"],
+      ["workout_running_ground_contact", "Workouts", "Workouts", "ms"],
+      ["workout_running_stride_length", "Workouts", "Workouts", "m"],
+      ["workout_running_vertical_oscillation", "Workouts", "Workouts", "cm"]
+    ]
+  }
+];
+
+// src/workout-utils.ts
+function pickWorkout(data, config) {
+  const dateKey = config.date != null ? String(config.date).trim() : "";
+  const indexRaw = config.workout;
+  const index = typeof indexRaw === "number" ? indexRaw : indexRaw != null ? parseInt(String(indexRaw), 10) : 0;
+  const idx = Number.isFinite(index) && index >= 0 ? Math.floor(index) : 0;
+  if (dateKey) {
+    const day = data.find((d) => d.date === dateKey);
+    if (!day || !day.workouts || !day.workouts.length) return null;
+    const w = day.workouts[idx];
+    if (!w) return null;
+    return { day, workout: w, indexInDay: idx };
+  }
+  for (let i = data.length - 1; i >= 0; i--) {
+    const day = data[i];
+    if (day.workouts && day.workouts.length > idx) {
+      return { day, workout: day.workouts[idx], indexInDay: idx };
+    }
+  }
+  return null;
+}
+function resolveUnits(day, preference) {
+  var _a, _b;
+  if (preference) return preference;
+  const unitSystem = (_b = (_a = day.unitSystem) != null ? _a : day.unit_system) != null ? _b : typeof day.units === "string" ? day.units : void 0;
+  return unitSystem === "imperial" ? "imperial" : "metric";
+}
+function preferPreFormatted(day, preFormatted, preference) {
+  if (!preFormatted) return false;
+  return preference === void 0 || resolveUnits(day) === preference;
+}
+function parseDistanceFormatted(value) {
+  if (!value) return void 0;
+  const match = /([-+]?\d*\.?\d+(?:e[-+]?\d+)?)/i.exec(value.replace(/,/g, ""));
+  if (!match) return void 0;
+  const n = Number(match[1]);
+  if (!Number.isFinite(n)) return void 0;
+  const normalized = value.toLowerCase();
+  if (/\bkm\b/.test(normalized)) return n * 1e3;
+  if (/\bmi\b|miles?\b/.test(normalized)) return n * 1609.344;
+  if (/\byd\b|yards?\b/.test(normalized)) return n * 0.9144;
+  if (/\bm\b|meters?\b/.test(normalized)) return n;
+  return void 0;
+}
+function workoutDistanceMeters(workout2) {
+  if (workout2.distanceMeters != null) return workout2.distanceMeters;
+  if (workout2.distanceKm != null) return workout2.distanceKm * 1e3;
+  if (workout2.distanceMi != null) return workout2.distanceMi * 1609.344;
+  const formattedMeters = parseDistanceFormatted(workout2.distanceFormatted);
+  if (formattedMeters != null) return formattedMeters;
+  if (workout2.distance == null) return void 0;
+  return workout2.distance > 100 ? workout2.distance : workout2.distance * 1e3;
+}
+function formatDistance(meters, day, preFormatted, preference) {
+  if (preferPreFormatted(day, preFormatted, preference)) return preFormatted;
+  return formatDistanceMeters(meters, resolveUnits(day, preference));
+}
+function formatDistanceMeters(meters, system) {
+  if (system === "imperial") {
+    const mi = meters / 1609.344;
+    return mi >= 10 ? `${mi.toFixed(1)} mi` : `${mi.toFixed(2)} mi`;
+  }
+  const km = meters / 1e3;
+  return km >= 10 ? `${km.toFixed(1)} km` : `${km.toFixed(2)} km`;
+}
+function formatWorkoutDistance(workout2, day, preference) {
+  const meters = workoutDistanceMeters(workout2);
+  return meters == null ? void 0 : formatDistance(meters, day, workout2.distanceFormatted, preference);
+}
+function formatPace(meters, seconds, day, preFormatted, preference) {
+  if (preferPreFormatted(day, preFormatted, preference)) return preFormatted;
+  if (!meters || !seconds) return "\u2014";
+  const unitDistance = resolveUnits(day, preference) === "imperial" ? 1609.344 : 1e3;
+  const secPerUnit = seconds / (meters / unitDistance);
+  const m = Math.floor(secPerUnit / 60);
+  const s = Math.round(secPerUnit % 60);
+  const suffix = resolveUnits(day, preference) === "imperial" ? "/mi" : "/km";
+  return `${m}:${s.toString().padStart(2, "0")}${suffix}`;
+}
+function formatElevation(meters, day, preference) {
+  if (resolveUnits(day, preference) === "imperial") {
+    return `${Math.round(meters * 3.28084)} ft`;
+  }
+  return `${Math.round(meters)} m`;
+}
+function elapsedSeconds(startTime, sampleTimestamp) {
+  if (!startTime) return NaN;
+  const start = Date.parse(startTime);
+  const sample = Date.parse(sampleTimestamp);
+  if (!Number.isFinite(start) || !Number.isFinite(sample)) return NaN;
+  return (sample - start) / 1e3;
+}
+function formatElapsed(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return "\u2014";
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor(seconds % 3600 / 60);
+  const s = Math.floor(seconds % 60);
+  const pad3 = (n) => n.toString().padStart(2, "0");
+  if (h > 0) return `${h}:${pad3(m)}:${pad3(s)}`;
+  return `${m}:${pad3(s)}`;
+}
+function drawEmptyState(ctx, w, h, bg, muted, message) {
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = muted;
+  ctx.font = "12px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(message, w / 2, h / 2);
+}
+
+// src/calculated-rollups.ts
+var DAY_MS = 864e5;
+var PERIODS = ["weekly", "monthly", "yearly"];
+var SUPPORTED_RULES = /* @__PURE__ */ new Set(["sum", "average", "weighted_average", "minimum", "maximum", "latest", "union", "histogram", "time_of_day"]);
+var BUILTIN_RULES = /* @__PURE__ */ new Map();
+for (const { primary, statistics, notes, metrics } of ROLLUP_RULE_GROUPS) {
+  for (const [key, displayName, category, unit] of metrics) {
+    BUILTIN_RULES.set(key, { primary, statistics, notes, displayName, category, unit: unit || void 0 });
+  }
+}
+var coreSleep = BUILTIN_RULES.get("sleep_core_hours");
+if (coreSleep) BUILTIN_RULES.set("sleep_light_hours", { ...coreSleep, displayName: "Light Sleep" });
+function isRecord7(value) {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function rulesFor(dictionary) {
+  var _a, _b, _c;
+  const rules = new Map(BUILTIN_RULES);
+  for (const entry of (_a = dictionary == null ? void 0 : dictionary.entries) != null ? _a : []) {
+    const builtin = BUILTIN_RULES.get(entry.canonicalKey);
+    const labels = {
+      displayName: (_b = entry.displayName) != null ? _b : builtin == null ? void 0 : builtin.displayName,
+      category: (_c = entry.category) != null ? _c : builtin == null ? void 0 : builtin.category,
+      unit: entry.unit || (builtin == null ? void 0 : builtin.unit)
+    };
+    if (builtin) {
+      rules.set(entry.canonicalKey, { ...builtin, ...labels });
+      continue;
+    }
+    if (!isRecord7(entry.rollup)) continue;
+    const { primary, statistics, notes } = entry.rollup;
+    if (typeof primary !== "string" || !SUPPORTED_RULES.has(primary)) continue;
+    rules.set(entry.canonicalKey, {
+      ...labels,
+      primary,
+      statistics: Array.isArray(statistics) ? statistics.filter((name) => typeof name === "string") : [],
+      notes: typeof notes === "string" ? notes : void 0
+    });
+  }
+  return rules;
+}
+function isoDate(ms) {
+  return new Date(ms).toISOString().slice(0, 10);
+}
+function windowFor(date, period) {
+  const ms = /^\d{4}-\d{2}-\d{2}$/.test(date) ? Date.parse(`${date}T00:00:00Z`) : NaN;
+  if (Number.isNaN(ms) || isoDate(ms) !== date) return void 0;
+  const year = Number(date.slice(0, 4));
+  let id;
+  let start;
+  let next;
+  if (period === "weekly") {
+    start = ms - (new Date(ms).getUTCDay() + 6) % 7 * DAY_MS;
+    next = start + 7 * DAY_MS;
+    const weekYear = isoDate(start + 3 * DAY_MS).slice(0, 4);
+    const week = Math.floor((start + 3 * DAY_MS - Date.parse(`${weekYear}-01-01T00:00:00Z`)) / (7 * DAY_MS)) + 1;
+    id = `${weekYear}-W${String(week).padStart(2, "0")}`;
+  } else if (period === "monthly") {
+    const month = Number(date.slice(5, 7));
+    start = Date.UTC(year, month - 1, 1);
+    next = Date.UTC(year, month, 1);
+    id = date.slice(0, 7);
+  } else {
+    start = Date.UTC(year, 0, 1);
+    next = Date.UTC(year + 1, 0, 1);
+    id = date.slice(0, 4);
+  }
+  return { id, start: isoDate(start), end: isoDate(next - DAY_MS), days: Math.round((next - start) / DAY_MS) };
+}
+function isNumber(value) {
+  return typeof value === "number" && Number.isFinite(value);
+}
+function workoutMetrics(workouts) {
+  const result = {};
+  if (!(workouts == null ? void 0 : workouts.length)) return result;
+  const values = (field, sport) => workouts.flatMap((workout2) => {
+    const value = workout2[field];
+    return isNumber(value) && (!sport || workout2.type.toLowerCase() === sport) ? [{ value, weight: workout2.duration }] : [];
+  });
+  const total = (field) => values(field).reduce((sum, item) => sum + item.value, 0);
+  const average4 = (key, field, sport) => {
+    const items = values(field, sport);
+    const weight = items.reduce((sum, item) => sum + item.weight, 0);
+    if (weight > 0) result[key] = items.reduce((sum, item) => sum + item.value * item.weight, 0) / weight;
+  };
+  const extreme = (key, field, pick) => {
+    const items = values(field);
+    if (items.length) result[key] = pick(...items.map((item) => item.value));
+  };
+  result.workout_count = workouts.length;
+  result.workout_minutes = Math.floor(total("duration") / 60);
+  const calories = total("calories");
+  if (calories > 0) result.workout_calories = Math.floor(calories);
+  const meters = workouts.reduce((sum, workout2) => {
+    var _a;
+    return sum + ((_a = workoutDistanceMeters(workout2)) != null ? _a : 0);
+  }, 0);
+  if (meters > 0) {
+    result.workout_distance_km = meters / 1e3;
+    result.workout_distance_mi = meters / 1609.344;
+  }
+  average4("workout_avg_heart_rate", "avgHeartRate");
+  extreme("workout_max_heart_rate", "maxHeartRate", Math.max);
+  extreme("workout_min_heart_rate", "minHeartRate", Math.min);
+  average4("workout_running_cadence", "avgRunningCadence", "running");
+  average4("workout_running_stride_length", "avgStrideLength", "running");
+  average4("workout_running_ground_contact", "avgGroundContactTime", "running");
+  average4("workout_running_vertical_oscillation", "avgVerticalOscillation", "running");
+  average4("workout_cycling_cadence", "avgCyclingCadence", "cycling");
+  average4("workout_avg_power", "avgPower");
+  extreme("workout_max_power", "maxPower", Math.max);
+  return result;
+}
+function numeric(value) {
+  if (typeof value === "boolean") return void 0;
+  const text3 = typeof value === "string" ? value.trim().replace(/%$/, "").replace(/,/g, "") : value;
+  const parsed = text3 === "" ? NaN : Number(text3);
+  return Number.isFinite(parsed) ? parsed : void 0;
+}
+function round(value) {
+  return Math.round(value * 100) / 100;
+}
+function minutesOf(value) {
+  const match = /^(\d{1,2}):(\d{2})(?::\d{2})?\s*([ap]m)?$/i.exec(String(value).trim());
+  if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) return void 0;
+  let hour = Number(match[1]);
+  if (match[3]) hour = hour % 12 + (match[3].toLowerCase() === "pm" ? 12 : 0);
+  return hour * 60 + Number(match[2]);
+}
+function clock(minutes) {
+  const value = Math.round(minutes) % 1440;
+  return `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
+}
+function timeStatistics(times) {
+  const sorted = [...times].sort((a, b) => a - b);
+  let first = 0;
+  let longest = sorted[0] + 1440 - sorted[sorted.length - 1];
+  for (let index = 1; index < sorted.length; index++) {
+    const gap = sorted[index] - sorted[index - 1];
+    if (gap > longest) {
+      longest = gap;
+      first = index;
+    }
+  }
+  const ordered = [...sorted.slice(first), ...sorted.slice(0, first).map((value) => value + 1440)];
+  return {
+    earliest_time: clock(ordered[0]),
+    latest_time: clock(ordered[ordered.length - 1]),
+    average_time_of_day: clock(ordered.reduce((sum, value) => sum + value, 0) / ordered.length)
+  };
+}
+function valueCounts(items) {
+  var _a;
+  const counts = /* @__PURE__ */ new Map();
+  for (const item of items) counts.set(item, ((_a = counts.get(item)) != null ? _a : 0) + 1);
+  return [...counts].sort(([a], [b]) => a < b ? -1 : 1).map(([item, count]) => `${item}: ${count}`).join(", ");
+}
+function summarize(key, rule, values, unit) {
+  const latest = values[values.length - 1].raw;
+  const numbers = values.flatMap((value) => value.number === void 0 ? [] : [{ value: value.number, weight: value.weight }]);
+  const available = { latest: typeof latest === "number" ? round(latest) : latest };
+  let primary = available.latest;
+  let daysCounted = values.length;
+  if (rule.primary === "time_of_day") {
+    const times = values.map((value) => minutesOf(value.raw)).filter(isNumber);
+    if (times.length) {
+      Object.assign(available, timeStatistics(times));
+      primary = available.average_time_of_day;
+      daysCounted = times.length;
+    }
+  } else if (rule.primary === "histogram") {
+    available.value_counts = valueCounts(values.map((value) => String(value.raw)));
+  } else if (rule.primary === "union") {
+    const items = values.flatMap((value) => String(value.raw).replace(/^\[|\]$/g, "").split(",").map((item) => item.trim().replace(/^["']+|["']+$/g, "")).filter(Boolean));
+    available.union = `[${[...new Set(items)].sort().join(", ")}]`;
+    available.value_counts = valueCounts(items);
+    primary = available.union;
+  } else if (numbers.length) {
+    const sum = numbers.reduce((total, item) => total + item.value, 0);
+    const weight = numbers.reduce((total, item) => total + item.weight, 0);
+    const average4 = sum / numbers.length;
+    const minimum = Math.min(...numbers.map((item) => item.value));
+    const maximum = Math.max(...numbers.map((item) => item.value));
+    const weighted = weight > 0 ? numbers.reduce((total, item) => total + item.value * item.weight, 0) / weight : average4;
+    Object.assign(available, {
+      sum: round(sum),
+      daily_average: round(average4),
+      average_of_daily_values: round(average4),
+      minimum: round(minimum),
+      minimum_daily_value: round(minimum),
+      maximum: round(maximum),
+      maximum_daily_value: round(maximum),
+      weighted_average: round(weighted)
+    });
+    if (rule.primary !== "latest") {
+      daysCounted = numbers.length;
+      available.latest = round(numbers[numbers.length - 1].value);
+      primary = rule.primary === "average" ? round(average4) : available[rule.primary];
+    }
+  }
+  available.days_counted = daysCounted;
+  return {
+    key,
+    canonicalKey: key,
+    category: rule.category,
+    displayName: rule.displayName,
+    primaryValue: primary,
+    value: primary,
+    unit,
+    rule: rule.primary,
+    daysCounted,
+    statistics: Object.fromEntries(rule.statistics.flatMap((name) => available[name] === void 0 ? [] : [[name, available[name]]])),
+    notes: rule.notes
+  };
+}
+function sleepMode(day) {
+  var _a, _b, _c;
+  return day.sleep ? (_c = (_b = (_a = day.timeContext) != null ? _a : day.time_context) == null ? void 0 : _b.sleep_day_attribution) != null ? _c : "night_begins" : void 0;
+}
+function calculateRollups(days, dictionary) {
+  var _a, _b;
+  const rules = rulesFor(dictionary);
+  const inputs = [...days].sort((a, b) => a.date.localeCompare(b.date)).map((day) => {
+    var _a2, _b2;
+    const metrics = { ...workoutMetrics(day.workouts), ...day.canonicalMetrics };
+    return { day, metrics, weight: Math.max(0, (_b2 = numeric((_a2 = metrics.workout_minutes) != null ? _a2 : 1)) != null ? _b2 : 1), units: isUnitMap(day.units) ? day.units : {} };
+  });
+  const result = [];
+  for (const period of PERIODS) {
+    const groups = /* @__PURE__ */ new Map();
+    for (const input of inputs) {
+      const span = windowFor(input.day.date, period);
+      if (!span) continue;
+      const group = (_a = groups.get(span.id)) != null ? _a : { span, inputs: [] };
+      group.inputs.push(input);
+      groups.set(span.id, group);
+    }
+    for (const { span, inputs: members } of groups.values()) {
+      const mixedSleep = new Set(members.map((input) => sleepMode(input.day)).filter(Boolean)).size > 1;
+      const metrics = {};
+      for (const key of new Set(members.flatMap((input) => Object.keys(input.metrics)))) {
+        const rule = rules.get(key);
+        if (!rule || mixedSleep && key.startsWith("sleep_")) continue;
+        const present = members.filter((input) => input.metrics[key] !== void 0);
+        const units = new Set(present.flatMap((input) => input.units[key] ? [input.units[key]] : []));
+        if (units.size > 1) continue;
+        metrics[key] = summarize(key, rule, present.map((input) => ({
+          raw: input.metrics[key],
+          number: numeric(input.metrics[key]),
+          weight: input.weight
+        })), (_b = [...units][0]) != null ? _b : rule.unit);
+      }
+      if (!Object.keys(metrics).length) continue;
+      const coverage = members.length / span.days * 100;
+      result.push({
+        type: "health_rollup",
+        schema: HEALTHMD_ROLLUP_SCHEMA,
+        calculated: true,
+        note: mixedSleep ? "Sleep is left out because the sleep day setting changed during this period." : void 0,
+        rollupPeriod: period,
+        rollup_period: period,
+        periodId: span.id,
+        period_id: span.id,
+        startDate: span.start,
+        start_date: span.start,
+        endDate: span.end,
+        end_date: span.end,
+        daysExpected: span.days,
+        days_expected: span.days,
+        daysCounted: members.length,
+        days_counted: members.length,
+        coveragePercent: coverage,
+        coverage_percent: coverage,
+        metrics
+      });
+    }
+  }
+  return result;
+}
+function withCalculatedRollups(exported, calculated) {
+  var _a, _b;
+  const id = (rollup) => `${rollup.rollupPeriod}|${rollup.periodId}`;
+  const byId = new Map(exported.map((rollup) => [id(rollup), rollup]));
+  for (const rollup of calculated) {
+    const existing = byId.get(id(rollup));
+    const covered = (_a = existing == null ? void 0 : existing.daysCounted) != null ? _a : existing == null ? void 0 : existing.days_counted;
+    if (!existing || covered !== void 0 && ((_b = rollup.daysCounted) != null ? _b : 0) > covered) byId.set(id(rollup), rollup);
+  }
+  return [...byId.values()];
+}
+
 // src/dom-utils.ts
 function resetStatLayoutClasses(statsEl) {
   statsEl.classList.remove(
@@ -17512,9 +18221,9 @@ var renderHeartTerrain = (ctx, data, W, H, _config, theme, statsEl, hits) => {
     var _a, _b;
     const col = new Array(BUCKETS).fill(null);
     const context = (_a = day.timeContext) != null ? _a : day.time_context;
-    const clock = sampleClock((_b = context == null ? void 0 : context.calendarTimezone) != null ? _b : context == null ? void 0 : context.calendar_timezone);
+    const clock2 = sampleClock((_b = context == null ? void 0 : context.calendarTimezone) != null ? _b : context == null ? void 0 : context.calendar_timezone);
     day.heart.heartRateSamples.forEach((s) => {
-      const mins = clock(s.timestamp);
+      const mins = clock2(s.timestamp);
       if (mins === void 0) return;
       const bucket = Math.floor(mins / 15);
       if (bucket >= 0 && bucket < BUCKETS) {
@@ -19214,117 +19923,6 @@ var renderSleepQualityBars = (ctx, data, W, H, _config, theme, statsEl, hits) =>
   ]);
 };
 
-// src/workout-utils.ts
-function pickWorkout(data, config) {
-  const dateKey = config.date != null ? String(config.date).trim() : "";
-  const indexRaw = config.workout;
-  const index = typeof indexRaw === "number" ? indexRaw : indexRaw != null ? parseInt(String(indexRaw), 10) : 0;
-  const idx = Number.isFinite(index) && index >= 0 ? Math.floor(index) : 0;
-  if (dateKey) {
-    const day = data.find((d) => d.date === dateKey);
-    if (!day || !day.workouts || !day.workouts.length) return null;
-    const w = day.workouts[idx];
-    if (!w) return null;
-    return { day, workout: w, indexInDay: idx };
-  }
-  for (let i = data.length - 1; i >= 0; i--) {
-    const day = data[i];
-    if (day.workouts && day.workouts.length > idx) {
-      return { day, workout: day.workouts[idx], indexInDay: idx };
-    }
-  }
-  return null;
-}
-function resolveUnits(day, preference) {
-  var _a, _b;
-  if (preference) return preference;
-  const unitSystem = (_b = (_a = day.unitSystem) != null ? _a : day.unit_system) != null ? _b : typeof day.units === "string" ? day.units : void 0;
-  return unitSystem === "imperial" ? "imperial" : "metric";
-}
-function preferPreFormatted(day, preFormatted, preference) {
-  if (!preFormatted) return false;
-  return preference === void 0 || resolveUnits(day) === preference;
-}
-function parseDistanceFormatted(value) {
-  if (!value) return void 0;
-  const match = /([-+]?\d*\.?\d+(?:e[-+]?\d+)?)/i.exec(value.replace(/,/g, ""));
-  if (!match) return void 0;
-  const n = Number(match[1]);
-  if (!Number.isFinite(n)) return void 0;
-  const normalized = value.toLowerCase();
-  if (/\bkm\b/.test(normalized)) return n * 1e3;
-  if (/\bmi\b|miles?\b/.test(normalized)) return n * 1609.344;
-  if (/\byd\b|yards?\b/.test(normalized)) return n * 0.9144;
-  if (/\bm\b|meters?\b/.test(normalized)) return n;
-  return void 0;
-}
-function workoutDistanceMeters(workout2) {
-  if (workout2.distanceMeters != null) return workout2.distanceMeters;
-  if (workout2.distanceKm != null) return workout2.distanceKm * 1e3;
-  if (workout2.distanceMi != null) return workout2.distanceMi * 1609.344;
-  const formattedMeters = parseDistanceFormatted(workout2.distanceFormatted);
-  if (formattedMeters != null) return formattedMeters;
-  if (workout2.distance == null) return void 0;
-  return workout2.distance > 100 ? workout2.distance : workout2.distance * 1e3;
-}
-function formatDistance(meters, day, preFormatted, preference) {
-  if (preferPreFormatted(day, preFormatted, preference)) return preFormatted;
-  return formatDistanceMeters(meters, resolveUnits(day, preference));
-}
-function formatDistanceMeters(meters, system) {
-  if (system === "imperial") {
-    const mi = meters / 1609.344;
-    return mi >= 10 ? `${mi.toFixed(1)} mi` : `${mi.toFixed(2)} mi`;
-  }
-  const km = meters / 1e3;
-  return km >= 10 ? `${km.toFixed(1)} km` : `${km.toFixed(2)} km`;
-}
-function formatWorkoutDistance(workout2, day, preference) {
-  const meters = workoutDistanceMeters(workout2);
-  return meters == null ? void 0 : formatDistance(meters, day, workout2.distanceFormatted, preference);
-}
-function formatPace(meters, seconds, day, preFormatted, preference) {
-  if (preferPreFormatted(day, preFormatted, preference)) return preFormatted;
-  if (!meters || !seconds) return "\u2014";
-  const unitDistance = resolveUnits(day, preference) === "imperial" ? 1609.344 : 1e3;
-  const secPerUnit = seconds / (meters / unitDistance);
-  const m = Math.floor(secPerUnit / 60);
-  const s = Math.round(secPerUnit % 60);
-  const suffix = resolveUnits(day, preference) === "imperial" ? "/mi" : "/km";
-  return `${m}:${s.toString().padStart(2, "0")}${suffix}`;
-}
-function formatElevation(meters, day, preference) {
-  if (resolveUnits(day, preference) === "imperial") {
-    return `${Math.round(meters * 3.28084)} ft`;
-  }
-  return `${Math.round(meters)} m`;
-}
-function elapsedSeconds(startTime, sampleTimestamp) {
-  if (!startTime) return NaN;
-  const start = Date.parse(startTime);
-  const sample = Date.parse(sampleTimestamp);
-  if (!Number.isFinite(start) || !Number.isFinite(sample)) return NaN;
-  return (sample - start) / 1e3;
-}
-function formatElapsed(seconds) {
-  if (!Number.isFinite(seconds) || seconds < 0) return "\u2014";
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor(seconds % 3600 / 60);
-  const s = Math.floor(seconds % 60);
-  const pad3 = (n) => n.toString().padStart(2, "0");
-  if (h > 0) return `${h}:${pad3(m)}:${pad3(s)}`;
-  return `${m}:${pad3(s)}`;
-}
-function drawEmptyState(ctx, w, h, bg, muted, message) {
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = muted;
-  ctx.font = "12px sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(message, w / 2, h / 2);
-}
-
 // src/visualizations/workout-log.ts
 var TYPE_LABELS = {
   running: "Run",
@@ -20713,11 +21311,11 @@ var renderBarChart = (ctx, data, W, H, config, theme, statsEl, hits) => {
 };
 
 // src/visualizations/sleep-schedule.ts
-var DAY_MS = 864e5;
+var DAY_MS2 = 864e5;
 function parseWindow(str) {
-  const clock = parseClockTime2(str);
-  if (!clock) return { h: 0, m: 0 };
-  return { h: clock.h, m: clock.m };
+  const clock2 = parseClockTime2(str);
+  if (!clock2) return { h: 0, m: 0 };
+  return { h: clock2.h, m: clock2.m };
 }
 function parseClockTime2(raw) {
   var _a, _b;
@@ -20744,9 +21342,9 @@ function parseClockTime2(raw) {
   }
   return null;
 }
-function clockMsOnDate(dateIso, clock) {
+function clockMsOnDate(dateIso, clock2) {
   return (/* @__PURE__ */ new Date(
-    `${dateIso}T${String(clock.h).padStart(2, "0")}:${String(clock.m).padStart(2, "0")}:${String(clock.s).padStart(2, "0")}`
+    `${dateIso}T${String(clock2.h).padStart(2, "0")}:${String(clock2.m).padStart(2, "0")}:${String(clock2.s).padStart(2, "0")}`
   )).getTime();
 }
 function parseAbsoluteMs(raw) {
@@ -20763,7 +21361,7 @@ function resolveExplicitBedWake(night, sleep2) {
   let bedMs = bedClock ? clockMsOnDate(night.date, bedClock) : parseAbsoluteMs(bedRaw);
   let wakeMs = wakeClock ? clockMsOnDate(night.date, wakeClock) : parseAbsoluteMs(wakeRaw);
   if (!isFinite(bedMs) || !isFinite(wakeMs)) return null;
-  if (wakeMs <= bedMs && (bedClock || wakeClock)) wakeMs += DAY_MS;
+  if (wakeMs <= bedMs && (bedClock || wakeClock)) wakeMs += DAY_MS2;
   if (wakeMs <= bedMs) return null;
   return { bedMs, wakeMs };
 }
@@ -22655,13 +23253,13 @@ function drawValenceGrid(ctx, theme, x, y, w, h) {
 function dateToUtc(iso) {
   return /* @__PURE__ */ new Date(iso + "T00:00:00Z");
 }
-function isoDate(date) {
+function isoDate2(date) {
   return date.toISOString().slice(0, 10);
 }
 function addDays(iso, days) {
   const d = dateToUtc(iso);
   d.setUTCDate(d.getUTCDate() + days);
-  return isoDate(d);
+  return isoDate2(d);
 }
 function aggregate(values) {
   var _a;
@@ -22921,7 +23519,7 @@ var renderMoodCalendarHeatmap = (ctx, data, W, H, config, theme, statsEl, hits) 
   ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].forEach((label, i) => ctx.fillText(label, padL - 8, padT + i * slotH + slotH / 2));
   let previousMonth = "";
   for (let i = 0; i < totalDays; i++) {
-    const date = addDays(isoDate(start), i);
+    const date = addDays(isoDate2(start), i);
     const d = dateToUtc(date);
     const week = Math.floor(i / 7);
     const dow = d.getUTCDay();
@@ -23593,13 +24191,13 @@ function observedCanonicalKeys(days) {
 
 // src/visualizations/metric-trends.ts
 var PANEL_COLORS = ["#5b8ff9", "#61d9a5", "#f6bd16", "#7262fd", "#78d3f8"];
-var DAY_MS2 = 24 * 60 * 60 * 1e3;
+var DAY_MS3 = 24 * 60 * 60 * 1e3;
 function sortedDays(data) {
   return [...data].sort((a, b) => a.date.localeCompare(b.date));
 }
 function dateMs(day, index) {
   const parsed = Date.parse(`${day.date}T00:00:00`);
-  return Number.isFinite(parsed) ? parsed : index * DAY_MS2;
+  return Number.isFinite(parsed) ? parsed : index * DAY_MS3;
 }
 function metricPoints(days, metric, context) {
   return days.map((day, index) => {
@@ -23655,7 +24253,7 @@ function expandedDomain(values) {
   return { min, max };
 }
 function hasCalendarGap(previous, current) {
-  return current.index !== previous.index + 1 || current.ms - previous.ms > DAY_MS2 * 1.5;
+  return current.index !== previous.index + 1 || current.ms - previous.ms > DAY_MS3 * 1.5;
 }
 function drawDateLabels(ctx, days, xForIndex, y, theme) {
   if (!days.length) return;
@@ -24651,13 +25249,13 @@ function statusColor(status, theme) {
 function utcDate(iso) {
   return /* @__PURE__ */ new Date(`${iso}T00:00:00Z`);
 }
-function isoDate2(date) {
+function isoDate3(date) {
   return date.toISOString().slice(0, 10);
 }
 function addDays2(iso, amount) {
   const date = utcDate(iso);
   date.setUTCDate(date.getUTCDate() + amount);
-  return isoDate2(date);
+  return isoDate3(date);
 }
 function tooltipDetails(item) {
   const details2 = [{ label: "Status", value: STATUS_LABELS[item.status] }];
@@ -24740,7 +25338,7 @@ var renderCaptureCoverageCalendar = (ctx, data, W, H, _config, theme, statsEl, h
   });
   let previousMonth = "";
   for (let index = 0; index < totalDays; index++) {
-    const date = addDays2(isoDate2(start), index);
+    const date = addDays2(isoDate3(start), index);
     const parsed = utcDate(date);
     const week = Math.floor(index / 7);
     const row = parsed.getUTCDay();
@@ -25029,7 +25627,7 @@ var renderCycleTimeline = (ctx, data, W, H, config, theme, statsEl, hits, contex
 };
 
 // src/visualizations/rollup-explorer.ts
-var PERIODS = /* @__PURE__ */ new Set(["weekly", "monthly", "yearly", "range"]);
+var PERIODS2 = /* @__PURE__ */ new Set(["weekly", "monthly", "yearly", "range"]);
 var DEFAULT_LIMIT = 12;
 var MAX_LIMIT = 100;
 var MAX_VALUE_LENGTH = 500;
@@ -25047,7 +25645,7 @@ function boundedLimit(value) {
 }
 function requestedPeriod(config) {
   const value = typeof config.period === "string" ? config.period.trim().toLowerCase() : "all";
-  return PERIODS.has(value) ? value : "all";
+  return PERIODS2.has(value) ? value : "all";
 }
 function safeValue(value) {
   if (value === null) return "null";
@@ -25112,19 +25710,19 @@ function addDefinition(list, term, detail) {
   appendElement(group, "dt", term, "health-md-rollup-term");
   appendElement(group, "dd", detail, "health-md-rollup-detail");
 }
-function renderStatistics(host, metric, selectedStatistic) {
+function renderStatistics(host, metric, selectedStatistic, calculated) {
   var _a;
   const entries = Object.entries((_a = metric.statistics) != null ? _a : {});
   const section = appendElement(host, "div", void 0, "health-md-rollup-statistics");
-  appendElement(section, "h5", "Exported statistics", "health-md-rollup-statistics-title");
+  appendElement(section, "h5", calculated ? "Statistics" : "Exported statistics", "health-md-rollup-statistics-title");
   if (!entries.length) {
-    appendElement(section, "p", "No statistics were exported for this metric.", "health-md-rollup-empty");
+    appendElement(section, "p", "No statistics are available for this metric.", "health-md-rollup-empty");
     return;
   }
   const table = appendElement(section, "table", void 0, "health-md-rollup-statistics-table");
   const head = appendElement(table, "thead");
   const headerRow = appendElement(head, "tr");
-  for (const heading of ["Statistic", "Exported value"]) {
+  for (const heading of ["Statistic", calculated ? "Value" : "Exported value"]) {
     const th = appendElement(headerRow, "th", heading);
     th.scope = "col";
   }
@@ -25146,9 +25744,9 @@ function renderMetric(host, metric, rollup, selectedStatistic, context) {
   appendElement(primary, "strong", safeValue((_a = metric.primaryValue) != null ? _a : metric.value), "health-md-rollup-primary-value");
   appendElement(primary, "span", metricUnit(metric, rollup), "health-md-rollup-unit");
   const details2 = appendElement(article, "dl", void 0, "health-md-rollup-metric-details");
-  addDefinition(details2, "Exporter rule", (_b = metric.rule) != null ? _b : "\u2014");
+  addDefinition(details2, rollup.calculated ? "Rule" : "Exporter rule", (_b = metric.rule) != null ? _b : "\u2014");
   addDefinition(details2, "Days counted", metric.daysCounted === void 0 ? "\u2014" : String(metric.daysCounted));
-  if (metric.notes) addDefinition(details2, "Exporter notes", metric.notes);
+  if (metric.notes) addDefinition(details2, rollup.calculated ? "Notes" : "Exporter notes", metric.notes);
   if (selectedStatistic) {
     const match = Object.entries((_c = metric.statistics) != null ? _c : {}).find(
       ([name]) => name.toLowerCase() === selectedStatistic.toLowerCase()
@@ -25158,13 +25756,13 @@ function renderMetric(host, metric, rollup, selectedStatistic, context) {
       selected.textContent = `${match[0]}: ${safeValue(match[1])}`;
     }
   }
-  renderStatistics(article, metric, selectedStatistic);
+  renderStatistics(article, metric, selectedStatistic, rollup.calculated === true);
 }
 function renderRollupCard(host, rollup, metrics, index, selectedStatistic, context) {
   var _a, _b, _c, _d, _e, _f, _g;
   const card = appendElement(host, "section", void 0, `health-md-rollup-card${index === 0 ? " is-first" : ""}`);
   appendElement(card, "h3", rollup.periodId, "health-md-rollup-period-title");
-  appendElement(card, "div", rollup.rollupPeriod, "health-md-rollup-period-kind");
+  appendElement(card, "div", `${rollup.rollupPeriod} \xB7 ${rollup.calculated ? "calculated from daily files" : "exported by Health.md"}`, "health-md-rollup-period-kind");
   const start = (_b = (_a = rollup.startDate) != null ? _a : rollup.start_date) != null ? _b : "\u2014";
   const end = (_d = (_c = rollup.endDate) != null ? _c : rollup.end_date) != null ? _d : "\u2014";
   const counted = (_e = rollup.daysCounted) != null ? _e : rollup.days_counted;
@@ -25182,6 +25780,7 @@ function renderRollupCard(host, rollup, metrics, index, selectedStatistic, conte
     "Period days",
     counted === void 0 && expected === void 0 ? "\u2014" : `${counted === void 0 ? "\u2014" : counted} / ${expected === void 0 ? "\u2014" : expected}`
   );
+  if (rollup.note) addDefinition(metadata, "Note", rollup.note);
   if (!metrics.length) {
     appendElement(card, "p", "No metrics were exported for this period.", "health-md-rollup-empty");
     return;
@@ -25205,7 +25804,7 @@ var renderRollupExplorer = (_data, el, config, _theme, context) => {
     appendElement(
       el,
       "p",
-      metricFilter ? "No exported roll-ups match this period and canonical metric." : "No exported roll-up summaries match this period.",
+      metricFilter ? "No roll-ups match this period and canonical metric." : period === "range" ? "No range summaries found. Turn on Range summary in the Health.md app and export the dates you want." : "No roll-ups match this period.",
       "health-md-rollup-empty"
     );
     return;
@@ -25239,7 +25838,7 @@ function boundedLimit2(value, fallback) {
   if (!Number.isFinite(parsed) || parsed <= 0) return fallback;
   return Math.min(MAX_LIMIT2, Math.max(1, Math.floor(parsed)));
 }
-function isRecord7(value) {
+function isRecord8(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function primitiveText(value) {
@@ -25432,7 +26031,7 @@ var renderMedicationScheduleTimeline = (data, el, config) => {
 };
 function skipReason(event) {
   const metadata = event.metadata;
-  if (!isRecord7(metadata)) return "No reason provided";
+  if (!isRecord8(metadata)) return "No reason provided";
   for (const key of ["reason", "skip_reason", "skipReason"]) {
     if (!Object.prototype.hasOwnProperty.call(metadata, key)) continue;
     const primitive = primitiveText(metadata[key]);
@@ -26148,7 +26747,7 @@ async function getFrontmatterForContext(plugin, ctx) {
       }
     }
   }
-  if (parsed && isRecord8(cached)) return { ...parsed, ...cached };
+  if (parsed && isRecord9(cached)) return { ...parsed, ...cached };
   return cached != null ? cached : parsed;
 }
 function resolveDateVariables(config, frontmatter) {
@@ -26170,7 +26769,7 @@ function resolveDateVariables(config, frontmatter) {
     }
     const variable = parseFrontmatterVariableReference(raw);
     if (!variable) continue;
-    if (!isRecord8(frontmatter) || !Object.prototype.hasOwnProperty.call(frontmatter, variable)) {
+    if (!isRecord9(frontmatter) || !Object.prototype.hasOwnProperty.call(frontmatter, variable)) {
       return {
         error: `Missing frontmatter variable "${variable}" for "${key}". Add "${variable}" to this note's frontmatter or use a literal date.`
       };
@@ -26484,6 +27083,15 @@ function filterByDateRange(data, range) {
   }
   return result;
 }
+var calculatedRollupCache = /* @__PURE__ */ new WeakMap();
+function calculatedRollupsFor(days, dictionary) {
+  let rollups = calculatedRollupCache.get(days);
+  if (!rollups) {
+    rollups = calculateRollups(days, dictionary);
+    calculatedRollupCache.set(days, rollups);
+  }
+  return rollups;
+}
 function filterRollupsByDateRange(rollups, range) {
   return rollups.filter((rollup) => {
     var _a, _b;
@@ -26605,7 +27213,7 @@ function formatDailyNoteDate(date, format) {
 function isUnknownArray(value) {
   return Array.isArray(value);
 }
-function isRecord8(value) {
+function isRecord9(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 function normalizeDataPointClickAction(value) {
@@ -26641,7 +27249,7 @@ function collectPayloadNavigation(payload, dates, sourcePaths) {
     }
     return;
   }
-  if (!isRecord8(payload)) return;
+  if (!isRecord9(payload)) return;
   const date = payload.date;
   if (typeof date === "string" && ISO_DATE.test(date)) dates.add(date);
   const paths = payload.sourcePaths;
@@ -26770,13 +27378,18 @@ async function renderCodeBlock(plugin, source, el, ctx) {
   }
   const allData = await plugin.dataLoader.load();
   const data = filterByDateRange(allData, range);
-  const rollups = filterRollupsByDateRange(plugin.dataLoader.getLastRollups(), range);
+  const rollupOnly = ROLLUP_ONLY_VISUALIZATIONS.has(config.type);
+  const dictionary = (_a = plugin.dataLoader.getDataDictionary()) != null ? _a : void 0;
+  const exportedRollups = plugin.dataLoader.getLastRollups();
+  const rollups = filterRollupsByDateRange(
+    rollupOnly ? withCalculatedRollups(exportedRollups, calculatedRollupsFor(allData, dictionary)) : exportedRollups,
+    range
+  );
   const visualizationContext = {
     rollups,
-    dictionary: (_a = plugin.dataLoader.getDataDictionary()) != null ? _a : void 0,
+    dictionary,
     loadReport: plugin.dataLoader.getLastLoadReport()
   };
-  const rollupOnly = ROLLUP_ONLY_VISUALIZATIONS.has(config.type);
   const htmlRenderFn = HTML_VISUALIZATIONS[config.type];
   if (htmlRenderFn) {
     let drawHtml = function() {
@@ -26784,7 +27397,7 @@ async function renderCodeBlock(plugin, source, el, ctx) {
       htmlRenderFn(data, container2, config, resolveTheme(plugin.settings, config), visualizationContext);
     };
     if (rollupOnly ? !rollups.length : !allData.length) {
-      el.createEl("p", { text: rollupOnly ? "No Health.md roll-up summaries found." : noHealthDataMessage(plugin) });
+      el.createEl("p", { text: rollupOnly ? allData.length ? `No roll-ups in range (${describeRange(range)}).` : noHealthDataMessage(plugin) : noHealthDataMessage(plugin) });
       return;
     }
     if (!rollupOnly && !data.length) {

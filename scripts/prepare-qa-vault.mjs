@@ -1,12 +1,14 @@
 // Build a throwaway Obsidian profile and vault for .argent/e2e tests.
-// Usage: node scripts/prepare-qa-vault.mjs <new-or-previous-output-dir> [plugin-build-dir]
+// Usage: node scripts/prepare-qa-vault.mjs <new-or-previous-output-dir> [plugin-build-dir] [--daily-only]
+// --daily-only leaves out the Rollups folder.
 // Uses synthetic fixtures only and never touches the default Obsidian profile.
 import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const [out, build = repo] = process.argv.slice(2).map((value) => path.resolve(value));
+const dailyOnly = process.argv.includes("--daily-only");
+const [out, build = repo] = process.argv.slice(2).filter((value) => value !== "--daily-only").map((value) => path.resolve(value));
 if (!out) throw new Error("Pass an output directory");
 const marker = path.join(out, ".health-md-qa-vault");
 if (await stat(out).catch(() => null)) {
@@ -38,6 +40,8 @@ await fixture("tests/fixtures/sleep-native-apple/selected-stages/2026-11-01.json
 for (const day of ["2026-10-28", "2026-10-29", "2026-10-30"]) {
 	await fixture(`examples/Health/${day}.json`, `${day}.json`);
 }
+
+if (dailyOnly) await rm(path.join(vault, "Health/Rollups"), { recursive: true });
 
 const block = (...lines) => ["```health-viz", ...lines, "```", ""].join("\n");
 await write(path.join(vault, "QA Range.md"), block("type: rollup-explorer", "period: range"));

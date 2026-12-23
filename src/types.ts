@@ -174,6 +174,10 @@ export interface HealthRollupMetric {
 }
 
 export interface HealthRollupSummary {
+	/** Built by the plugin from daily files instead of read from an exported summary. */
+	calculated?: boolean;
+	/** Shown on the card, for example when some metrics had to be left out. */
+	note?: string;
 	schemaProfile?: string;
 	schema_profile?: string;
 	sourceSchemaProfile?: string;
