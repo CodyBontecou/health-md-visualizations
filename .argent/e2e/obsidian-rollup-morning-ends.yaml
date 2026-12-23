@@ -1,0 +1,60 @@
+# A vault with older monthly summaries, a Night begins (v9) range and a native
+# Morning ends (v11) range must list all of them in real Obsidian.
+# Prerequisites, before every run (synthetic data, throwaway profile):
+#   npm run build && node scripts/prepare-qa-vault.mjs <dir>
+#   argent run boot-device --electronAppPath /Applications/Obsidian.app \
+#     --electronArgs="--user-data-dir=<dir>/profile"
+#   argent e2e run obsidian-rollup-morning-ends --platform chromium --device <id>
+# Side effects: none outside <dir>. Quit that Obsidian instance afterwards.
+version: 3
+requires:
+  platform: chromium
+steps:
+  - tap:
+      text:
+        equals: Trust author and enable plugins
+  - await:
+      visible:
+        text:
+          equals: Health.md dashboard
+  - tap:
+      text:
+        equals: QA Range
+  - await:
+      visible:
+        text:
+          equals: range · 2 shown
+  - assert:
+      visible:
+        text:
+          equals: 2026-10-31_to_2026-11-03
+  - assert:
+      visible:
+        text:
+          equals: Morning ends
+        after:
+          text:
+            equals: Sleep day attribution
+  - assert:
+      visible:
+        text:
+          equals: "4.25"
+        after:
+          text:
+            equals: sleep_core_hours
+  - tap:
+      text:
+        equals: QA Monthly
+  - await:
+      visible:
+        text:
+          equals: monthly · 3 shown · steps
+  - tap:
+      text:
+        equals: QA Daily
+  - await:
+      visible:
+        text:
+          equals: 6,268 steps
+executionPrerequisite: Obsidian runs on a fresh vault from
+  scripts/prepare-qa-vault.mjs with its trust prompt showing.
