@@ -6,5 +6,9 @@
 	"description": "Render Apple Health data visualizations from JSON, CSV, or Markdown files, with custom date and time range filters.",
 	"author": "Cody Bontecou",
 	"authorUrl": "https://github.com/codybontecou",
+	"fundingUrl": {
+		"GitHub Sponsors": "https://github.com/sponsors/CodyBontecou",
+		"Ko-fi": "https://ko-fi.com/codybontecou"
+	},
 	"isDesktopOnly": false
 }
