@@ -1176,6 +1176,37 @@ test("native range v10 fixtures require daily v10 provenance and retain rules v8
 	assert.equal(parseRollupJSON(JSON.stringify(wrong)), null);
 });
 
+test("daily schema v13 parses like v8 in every format and keeps workout effort scores", async () => {
+	const { parseJSON, parseCSV, parseMarkdown, detectJsonSchema } = await loadParsers();
+	const json = JSON.parse(await readV8Fixture("provider-day.json"));
+	const day = parseJSON(JSON.stringify({ ...json, schema_version: 13, workouts: [
+		{ type: "Running", startTime: "2026-03-15T08:00:00Z", duration: 1800, effortScore: 7, estimatedEffortScore: 6.5 },
+		{ type: "Walking", startTime: "2026-03-15T12:00:00Z", duration: 600 },
+	] }));
+	assert.equal(day.schemaVersion, 13);
+	assert.equal(day.activity?.steps, 1);
+	assert.equal(day.workouts[0].effortScore, 7);
+	assert.equal(day.workouts[0].estimatedEffortScore, 6.5);
+	assert.equal(day.workouts[1].effortScore, undefined);
+
+	const csv = (await readV8Fixture("provider-day.csv")).replace("Metadata,schema_version,8", "Metadata,schema_version,13").trimEnd() + "\n" + [
+		"2026-03-15,Workouts,Workout Activity Type,Running,,2026-03-15T08:00:00Z",
+		"2026-03-15,Workouts,Running Effort Score,7,score,",
+		"2026-03-15,Workouts,Running Estimated Effort,6.5,score,",
+	].join("\n") + "\n";
+	const [csvDay] = parseCSV(csv);
+	assert.equal(csvDay.schemaVersion, 13);
+	assert.equal(csvDay.workouts.at(-1).effortScore, 7);
+	assert.equal(csvDay.workouts.at(-1).estimatedEffortScore, 6.5);
+
+	const markdown = (await readV8Fixture("provider-day.md")).replace("schema_version: 8", "schema_version: 13");
+	assert.equal(parseMarkdown(markdown).schemaVersion, 13);
+	assert.equal(parseMarkdown(markdown).activity?.steps, 1);
+
+	const future = (version) => detectJsonSchema({ schema: "healthmd.health_data", schema_version: version }).isFutureVersion;
+	assert.deepEqual([8, 9, 10, 11, 12, 13, 14].map(future), [false, true, false, false, true, false, true]);
+});
+
 test("frozen daily schema v8 provider fixtures remain accepted in every format", async () => {
 	const {
 		parseJSON,
@@ -1201,7 +1232,7 @@ test("frozen daily schema v8 provider fixtures remain accepted in every format",
 		assert.equal(createHash("sha256").update(content).digest("hex"), expectedHash, `${name} byte identity`);
 	}
 
-	assert.equal(SUPPORTED_HEALTHMD_SCHEMA_VERSION, 11);
+	assert.equal(SUPPORTED_HEALTHMD_SCHEMA_VERSION, 13);
 	assert.equal(detectJsonSchema({ schema: "healthmd.health_data", schema_version: 9 }).isFutureVersion, true);
 	assert.deepEqual(
 		[detectJsonSchema(jsonContent), detectCsvSchema(csvContent)].map(({ kind, version, isFutureVersion }) => ({ kind, version, isFutureVersion })),

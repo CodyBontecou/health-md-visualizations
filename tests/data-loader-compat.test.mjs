@@ -1327,3 +1327,32 @@ for (const suffix of [".json", ".csv", ".md", "-bases.md"]) {
 		assert.deepEqual(loader.getLastLoadReport().skippedFiles, []);
 	});
 }
+
+test("a v13 file and the v8 daily note for the same day load without version or capture warnings", async () => {
+	const { DataLoader, TFile, TFolder } = await loadDataLoaderHarness();
+	const day = (version, extra) => JSON.stringify({
+		schema: "healthmd.health_data", schema_version: version, date: "2026-12-26", type: "health-data",
+		raw_capture_status: "not_requested", activity: { steps: 100 }, ...extra,
+	});
+	const load = async (files) => {
+		const contents = new Map(files);
+		const items = files.map(([file]) => new TFile(file));
+		const folder = new TFolder("Health", items);
+		for (const item of items) item.parent = folder;
+		const loader = new DataLoader({ getAbstractFileByPath: (name) => name === "Health" ? folder : items.find((item) => item.path === name),
+			read: async (file) => contents.get(file.path) }, { dataFolder: "Health", filePattern: "*", dataFormat: "auto",
+			dataFolderGranularity: "flat", dataFolderCustomPathTemplate: "" });
+		return { days: await loader.load(), report: loader.getLastLoadReport() };
+	};
+	const { days, report } = await load([
+		["Health/file.json", day(13, { workouts: [{ type: "Running", startTime: "2026-12-26T08:00:00Z", duration: 60, effortScore: 7 }] })],
+		["Health/note.json", day(8)],
+	]);
+	assert.equal(days.length, 1);
+	assert.equal(days[0].schemaVersion, 13);
+	assert.equal(days[0].workouts[0].effortScore, 7);
+	assert.deepEqual(report.warnings, []);
+
+	const detailed = await load([["Health/detail.json", day(12, { schema_profile: "apple-v12" })]]);
+	assert.ok(detailed.report.warnings.some((warning) => warning.includes("schema v12")), "v12 is still best-effort");
+});

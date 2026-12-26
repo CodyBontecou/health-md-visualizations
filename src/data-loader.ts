@@ -18,6 +18,8 @@ import {
 	SUPPORTED_HEALTHMD_RECORD_ARCHIVE_VERSION,
 	SUPPORTED_HEALTHMD_ROLLUP_SCHEMA_VERSION,
 	SUPPORTED_HEALTHMD_SCHEMA_VERSION,
+	captureContractOf,
+	isSupportedHealthMdSchemaVersion,
 	detectCsvSchema,
 	detectFrontmatterSchema,
 	detectJsonSchema,
@@ -186,7 +188,7 @@ export class DataLoader {
 					for (const day of parsedDays) {
 						const version = schemaVersionOf(day);
 						schemaVersions.add(version);
-						if (version > SUPPORTED_HEALTHMD_SCHEMA_VERSION) {
+						if (!isSupportedHealthMdSchemaVersion(version)) {
 							report.warnings.push(`${file.path} uses Health.md schema v${version}; parsing best-effort with v${SUPPORTED_HEALTHMD_SCHEMA_VERSION} support.`);
 						}
 						days.push(withSourcePath(day, file.path));
@@ -382,7 +384,7 @@ export class DataLoader {
 				Object.assign(mergedDictionary.healthKitAggregationByCanonicalKey, dictionary.healthKitAggregationByCanonicalKey);
 				Object.assign(mergedDictionary.rollupByCanonicalKey, dictionary.rollupByCanonicalKey);
 				mergedDictionary.schemaVersion = Math.max(mergedDictionary.schemaVersion, dictionary.schemaVersion);
-				if (dictionary.schemaVersion > SUPPORTED_HEALTHMD_SCHEMA_VERSION) {
+				if (!isSupportedHealthMdSchemaVersion(dictionary.schemaVersion)) {
 					warnings.push(`${file.path} data dictionary uses Health.md schema v${dictionary.schemaVersion}; alias mapping is best-effort.`);
 				}
 				loaded = true;
@@ -1139,8 +1141,8 @@ function mergeDays(a: HealthDay, b: HealthDay): HealthDay {
 	const rawCapture = mergeCaptureSummaries(
 		preferred.rawCapture,
 		fallback.rawCapture,
-		schemaVersionOf(preferred),
-		schemaVersionOf(fallback)
+		captureContractOf(schemaVersionOf(preferred)),
+		captureContractOf(schemaVersionOf(fallback))
 	);
 	const timeContext = preferred.timeContext ?? preferred.time_context ?? fallback.timeContext ?? fallback.time_context;
 	const nativeWhoopDay = preferred.providers && "whoop" in preferred.providers ? preferred

@@ -6,11 +6,24 @@ export const HEALTHMD_HEALTH_DATA_SCHEMA = "healthmd.health_data";
 export const HEALTHMD_ROLLUP_SCHEMA = "healthmd.rollup_summary";
 export const HEALTHMD_RECORD_ARCHIVE_SCHEMA = "healthmd.healthkit_records";
 /** Latest Health.md daily export schema supported by this plugin. */
-export const SUPPORTED_HEALTHMD_SCHEMA_VERSION = 11;
+export const SUPPORTED_HEALTHMD_SCHEMA_VERSION = 13;
 /** Latest Health.md roll-up summary schema supported by this plugin. */
 export const SUPPORTED_HEALTHMD_ROLLUP_SCHEMA_VERSION = 11;
 /** The source-record archive advances independently from the daily schema. */
 export const SUPPORTED_HEALTHMD_RECORD_ARCHIVE_VERSION = 1;
+
+/**
+ * Daily versions are profiles, not steps: v13 is the v8 layout plus workout effort scores, v11 is Morning ends.
+ * v9 is reserved and v12 (per-category detail samples) is read best-effort.
+ */
+export function isSupportedHealthMdSchemaVersion(version: number): boolean {
+	return version <= SUPPORTED_HEALTHMD_SCHEMA_VERSION && version !== 9 && version !== 12;
+}
+
+/** Versions whose capture metadata means the same: Health.md writes daily notes as v8 beside v13 files. */
+export function captureContractOf(version: number): number {
+	return version === 13 ? 8 : version;
+}
 
 export type HealthMdDataFormat = "json" | "csv" | "markdown" | "bases" | "unknown";
 
@@ -113,7 +126,7 @@ function detectKnownSchema(format: HealthMdDataFormat, schema: string | undefine
 			version,
 			format,
 			schema,
-			isFutureVersion: version === 9 || version > SUPPORTED_HEALTHMD_SCHEMA_VERSION,
+			isFutureVersion: !isSupportedHealthMdSchemaVersion(version),
 		};
 	}
 	if (schema === HEALTHMD_ROLLUP_SCHEMA) {

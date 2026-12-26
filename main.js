@@ -10223,9 +10223,15 @@ var HEALTHMD_DATA_DICTIONARY_FILENAME = "_healthmd_data_dictionary.json";
 var HEALTHMD_HEALTH_DATA_SCHEMA = "healthmd.health_data";
 var HEALTHMD_ROLLUP_SCHEMA = "healthmd.rollup_summary";
 var HEALTHMD_RECORD_ARCHIVE_SCHEMA = "healthmd.healthkit_records";
-var SUPPORTED_HEALTHMD_SCHEMA_VERSION = 11;
+var SUPPORTED_HEALTHMD_SCHEMA_VERSION = 13;
 var SUPPORTED_HEALTHMD_ROLLUP_SCHEMA_VERSION = 11;
 var SUPPORTED_HEALTHMD_RECORD_ARCHIVE_VERSION = 1;
+function isSupportedHealthMdSchemaVersion(version) {
+  return version <= SUPPORTED_HEALTHMD_SCHEMA_VERSION && version !== 9 && version !== 12;
+}
+function captureContractOf(version) {
+  return version === 13 ? 8 : version;
+}
 function schemaVersionOf(value) {
   var _a;
   const raw = (_a = value.schemaVersion) != null ? _a : value.schema_version;
@@ -10254,7 +10260,7 @@ function detectKnownSchema(format, schema, version) {
       version,
       format,
       schema,
-      isFutureVersion: version === 9 || version > SUPPORTED_HEALTHMD_SCHEMA_VERSION
+      isFutureVersion: !isSupportedHealthMdSchemaVersion(version)
     };
   }
   if (schema === HEALTHMD_ROLLUP_SCHEMA) {
@@ -13484,6 +13490,12 @@ function parseWorkoutRows(rows) {
       case "elevation loss":
         current.elevationLossMeters = numeric2;
         break;
+      case "effort score":
+        current.effortScore = numeric2;
+        break;
+      case "estimated effort":
+        current.estimatedEffortScore = numeric2;
+        break;
     }
   }
   finishCurrent();
@@ -16124,7 +16136,7 @@ var DataLoader = class {
           for (const day of parsedDays) {
             const version = schemaVersionOf(day);
             schemaVersions.add(version);
-            if (version > SUPPORTED_HEALTHMD_SCHEMA_VERSION) {
+            if (!isSupportedHealthMdSchemaVersion(version)) {
               report.warnings.push(`${file.path} uses Health.md schema v${version}; parsing best-effort with v${SUPPORTED_HEALTHMD_SCHEMA_VERSION} support.`);
             }
             days.push(withSourcePath(day, file.path));
@@ -16289,7 +16301,7 @@ var DataLoader = class {
         Object.assign(mergedDictionary.healthKitAggregationByCanonicalKey, dictionary.healthKitAggregationByCanonicalKey);
         Object.assign(mergedDictionary.rollupByCanonicalKey, dictionary.rollupByCanonicalKey);
         mergedDictionary.schemaVersion = Math.max(mergedDictionary.schemaVersion, dictionary.schemaVersion);
-        if (dictionary.schemaVersion > SUPPORTED_HEALTHMD_SCHEMA_VERSION) {
+        if (!isSupportedHealthMdSchemaVersion(dictionary.schemaVersion)) {
           warnings.push(`${file.path} data dictionary uses Health.md schema v${dictionary.schemaVersion}; alias mapping is best-effort.`);
         }
         loaded = true;
@@ -16958,8 +16970,8 @@ function mergeDays(a, b) {
   const rawCapture = mergeCaptureSummaries(
     preferred.rawCapture,
     fallback.rawCapture,
-    schemaVersionOf(preferred),
-    schemaVersionOf(fallback)
+    captureContractOf(schemaVersionOf(preferred)),
+    captureContractOf(schemaVersionOf(fallback))
   );
   const timeContext = (_h = (_g = (_f = preferred.timeContext) != null ? _f : preferred.time_context) != null ? _g : fallback.timeContext) != null ? _h : fallback.time_context;
   const nativeWhoopDay = preferred.providers && "whoop" in preferred.providers ? preferred : fallback.providers && "whoop" in fallback.providers ? fallback : void 0;
@@ -23039,6 +23051,8 @@ function renderHeader2(host, day, workout2, unitPreference) {
   addStat2("Distance", formatWorkoutDistance(workout2, day, unitPreference));
   addStat2("Avg HR", workout2.avgHeartRate != null ? `${Math.round(workout2.avgHeartRate)} BPM` : void 0);
   addStat2("Avg Power", workout2.avgPower != null ? `${Math.round(workout2.avgPower)} W` : void 0);
+  addStat2("Effort", workout2.effortScore != null ? `${Number(workout2.effortScore.toFixed(1))}/10` : void 0);
+  addStat2("Est. Effort", workout2.estimatedEffortScore != null ? `${Number(workout2.estimatedEffortScore.toFixed(1))}/10` : void 0);
 }
 function formatMaybeNumber(value, suffix) {
   return value == null ? "\u2014" : `${Math.round(value)} ${suffix}`;
