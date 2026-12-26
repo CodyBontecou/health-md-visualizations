@@ -109,6 +109,9 @@ export interface WorkoutEntry {
 	maxPower?: number;
 	elevationGainMeters?: number;
 	elevationLossMeters?: number;
+	/** Workout Effort on Apple's 1-10 scale: the person's own rating, and the Apple Watch estimate. */
+	effortScore?: number;
+	estimatedEffortScore?: number;
 	heartRateZones?: WorkoutHeartRateZone[];
 	laps?: WorkoutLap[];
 	splits?: WorkoutSplit[];

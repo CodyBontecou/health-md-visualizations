@@ -36,6 +36,8 @@ function renderHeader(host: HTMLElement, day: HealthDay, workout: WorkoutEntry, 
 	addStat("Distance", formatWorkoutDistance(workout, day, unitPreference));
 	addStat("Avg HR", workout.avgHeartRate != null ? `${Math.round(workout.avgHeartRate)} BPM` : undefined);
 	addStat("Avg Power", workout.avgPower != null ? `${Math.round(workout.avgPower)} W` : undefined);
+	addStat("Effort", workout.effortScore != null ? `${Number(workout.effortScore.toFixed(1))}/10` : undefined);
+	addStat("Est. Effort", workout.estimatedEffortScore != null ? `${Number(workout.estimatedEffortScore.toFixed(1))}/10` : undefined);
 }
 
 function formatMaybeNumber(value: number | undefined, suffix: string): string {

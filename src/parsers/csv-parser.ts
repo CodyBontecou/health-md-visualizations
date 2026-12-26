@@ -874,6 +874,8 @@ function parseWorkoutRows(rows: CsvRow[]): WorkoutEntry[] {
 			case "max power": current.maxPower = numeric; break;
 			case "elevation gain": current.elevationGainMeters = numeric; break;
 			case "elevation loss": current.elevationLossMeters = numeric; break;
+			case "effort score": current.effortScore = numeric; break;
+			case "estimated effort": current.estimatedEffortScore = numeric; break;
 		}
 	}
 	finishCurrent();
